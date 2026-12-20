@@ -635,7 +635,7 @@ abstract class AppLocalizations {
   /// No description provided for @temperatureHeatmap.
   ///
   /// In en, this message translates to:
-  /// **'Temperature Heatmap (7 Days)'**
+  /// **'Temperature heatmap'**
   String get temperatureHeatmap;
 
   /// No description provided for @temperatureScale.
@@ -643,6 +643,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Temperature Scale:'**
   String get temperatureScale;
+
+  /// No description provided for @notificationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications in your device settings to receive weather alerts.'**
+  String get notificationDenied;
 
   /// No description provided for @notifications.
   ///
@@ -655,6 +661,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enable Notifications'**
   String get enableNotifications;
+
+  /// No description provided for @demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore demo'**
+  String get demo;
+
+  /// No description provided for @sample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample data'**
+  String get sample;
+
+  /// No description provided for @missingServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Search requires a configured weather server.'**
+  String get missingServer;
+
+  /// No description provided for @unknownCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City not found'**
+  String get unknownCity;
+
+  /// No description provided for @dailyOutlook.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily forecast'**
+  String get dailyOutlook;
+
+  /// No description provided for @trend.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature trend'**
+  String get trend;
+
+  /// No description provided for @slogan.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s the forecast?'**
+  String get slogan;
+
+  /// No description provided for @clearSky.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear sky'**
+  String get clearSky;
+
+  /// No description provided for @rainy.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain'**
+  String get rainy;
+
+  /// No description provided for @cloudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloudy'**
+  String get cloudy;
+
+  /// No description provided for @snowy.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow'**
+  String get snowy;
+
+  /// No description provided for @stormy.
+  ///
+  /// In en, this message translates to:
+  /// **'Thunderstorm'**
+  String get stormy;
+
+  /// No description provided for @foggy.
+  ///
+  /// In en, this message translates to:
+  /// **'Mist'**
+  String get foggy;
+
+  /// No description provided for @toggleTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch theme'**
+  String get toggleTheme;
 }
 
 class _AppLocalizationsDelegate

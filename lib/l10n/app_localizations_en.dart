@@ -281,14 +281,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get veryLikely => 'Very Likely';
 
   @override
-  String get temperatureHeatmap => 'Temperature Heatmap (7 Days)';
+  String get temperatureHeatmap => 'Temperature heatmap';
 
   @override
   String get temperatureScale => 'Temperature Scale:';
+
+  @override
+  String get notificationDenied =>
+      'Allow notifications in your device settings to receive weather alerts.';
 
   @override
   String get notifications => 'Notifications';
 
   @override
   String get enableNotifications => 'Enable Notifications';
+
+  @override
+  String get demo => 'Explore demo';
+
+  @override
+  String get sample => 'Sample data';
+
+  @override
+  String get missingServer => 'Search requires a configured weather server.';
+
+  @override
+  String get unknownCity => 'City not found';
+
+  @override
+  String get dailyOutlook => 'Daily forecast';
+
+  @override
+  String get trend => 'Temperature trend';
+
+  @override
+  String get slogan => 'What’s the forecast?';
+
+  @override
+  String get clearSky => 'Clear sky';
+
+  @override
+  String get rainy => 'Rain';
+
+  @override
+  String get cloudy => 'Cloudy';
+
+  @override
+  String get snowy => 'Snow';
+
+  @override
+  String get stormy => 'Thunderstorm';
+
+  @override
+  String get foggy => 'Mist';
+
+  @override
+  String get toggleTheme => 'Switch theme';
 }

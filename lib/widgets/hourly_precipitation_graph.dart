@@ -12,7 +12,13 @@ class HourlyPrecipitationGraph extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Take next 24 hours
-    final next24Hours = hourlyData.take(24).toList();
+    final next24Hours = hourlyData
+        .where(
+          (h) => h.dateTime.isBefore(
+            hourlyData.first.dateTime.add(const Duration(hours: 24)),
+          ),
+        )
+        .toList();
 
     return GlassContainer(
       padding: const EdgeInsets.all(20),
@@ -23,12 +29,14 @@ class HourlyPrecipitationGraph extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                AppLocalizations.of(context)!.precipitationForecast,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context)!.precipitationForecast,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
               ),
               Container(
@@ -154,7 +162,6 @@ class HourlyPrecipitationGraph extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const SizedBox(height: 16),
           _buildLegend(context),
         ],
       ),
@@ -170,8 +177,9 @@ class HourlyPrecipitationGraph extends StatelessWidget {
   }
 
   Widget _buildLegend(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
+    return Wrap(
+      alignment: WrapAlignment.spaceAround,
+      spacing: 8,
       children: [
         _buildLegendItem(
           AppLocalizations.of(context)!.uvLow,

@@ -1,0 +1,65 @@
+workflows:
+  ios-check:
+    name: Weather Insights - iPhone simulator
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: 3.47.4
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Run tests and launch on iPhone simulator
+        script: bash tool/ios_simulator.sh
+      - name: Check native release compilation without signing
+        script: flutter build ios --release --no-codesign --no-pub
+    artifacts:
+      - /tmp/xcodebuild_logs/*.log
+
+  ios-testflight:
+    name: Weather Insights - Upload to App Store Connect for internal TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: weather-insights
+    environment:
+      flutter: 3.47.4
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: app.weatherinsights.mobile
+    scripts:
+      - name: Check public API origin
+        script: |
+          set -eu
+          python3 - <<'PY'
+          import os,sys,urllib.parse,urllib.request
+          url = os.environ.get("WEATHER_API_URL","")
+          u = urllib.parse.urlsplit(url)
+          if u.scheme != "https" or not u.hostname or u.username is not None or u.path or u.query or u.fragment:
+              sys.exit("Provide an HTTPS origin in WEATHER_API_URL, without a trailing slash.")
+          with urllib.request.urlopen(url + "/healthz",timeout=10) as response:
+              if response.status != 200: sys.exit("Weather server unavailable")
+          PY
+      - name: Validate Flutter project
+        script: |
+          set -eu
+          flutter pub get --enforce-lockfile
+          dart analyze --fatal-infos
+          flutter test --no-pub
+      - name: Apply distribution profile
+        script: xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          flutter build ipa --release --no-pub \
+            --dart-define="WEATHER_API_URL=$WEATHER_API_URL" \
+            --build-number="$PROJECT_BUILD_NUMBER" \
+            --export-options-plist="$HOME/export_options.plist"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false

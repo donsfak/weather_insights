@@ -1,0 +1,4 @@
+storeFile=upload.p12
+keyAlias=upload
+storePassword=REPLACE_LOCALLY
+keyPassword=REPLACE_LOCALLY

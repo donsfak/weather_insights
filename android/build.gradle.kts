@@ -13,36 +13,21 @@ subprojects {
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
 
-// Force all subprojects (plugins) to use the same Android SDK versions and JVM target
+tasks.register<Delete>("clean") {
+    delete(rootProject.layout.buildDirectory)
+}
+// home_widget 0.8.1 declares open ranges, which also select alpha SDKs.
+// Keep its compile classpath and the app runtime on the same stable versions.
 subprojects {
-    afterEvaluate {
-        if (project.plugins.hasPlugin("com.android.application") || 
-            project.plugins.hasPlugin("com.android.library")) {
-            
-            project.extensions.findByType<com.android.build.gradle.BaseExtension>()?.apply {
-                compileSdkVersion(36)
-                
-                defaultConfig {
-                    minSdk = 24
-                    targetSdk = 36
+    if (name == "home_widget" || name == "app") {
+        configurations.configureEach {
+            resolutionStrategy.eachDependency {
+                when ("${requested.group}:${requested.name}:${requested.version}") {
+                    "androidx.glance:glance-appwidget:1.+" -> useVersion("1.1.1")
+                    "androidx.work:work-runtime-ktx:2.+" -> useVersion("2.10.1")
+                    "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.+" -> useVersion("1.10.2")
                 }
-                
-                compileOptions {
-                    sourceCompatibility = JavaVersion.VERSION_21
-                    targetCompatibility = JavaVersion.VERSION_21
-                }
-            }
-        }
-        
-        // Force all Kotlin compilation tasks to use JVM target 21
-        tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-            kotlinOptions {
-                jvmTarget = "21"
             }
         }
     }
-}
-
-tasks.register<Delete>("clean") {
-    delete(rootProject.layout.buildDirectory)
 }

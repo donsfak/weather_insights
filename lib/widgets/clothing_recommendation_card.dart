@@ -41,12 +41,14 @@ class ClothingRecommendationCard extends StatelessWidget {
                 children: [
                   const Icon(Icons.checkroom, color: Colors.white, size: 24),
                   const SizedBox(width: 12),
-                  Text(
-                    AppLocalizations.of(context)!.whatToWear,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(context)!.whatToWear,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],
@@ -82,12 +84,14 @@ class ClothingRecommendationCard extends StatelessWidget {
         children: [
           Text(icon, style: const TextStyle(fontSize: 20)),
           const SizedBox(width: 8),
-          Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
+          Flexible(
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ],

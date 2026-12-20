@@ -8,8 +8,9 @@ class ConnectivityService {
 
   Stream<bool> get connectionStatus => _connectionStatusController.stream;
 
+  late final StreamSubscription<List<ConnectivityResult>> _subscription;
   ConnectivityService() {
-    _connectivity.onConnectivityChanged.listen((
+    _subscription = _connectivity.onConnectivityChanged.listen((
       List<ConnectivityResult> results,
     ) {
       _checkConnection(results);
@@ -28,10 +29,13 @@ class ConnectivityService {
     final hasConnection = results.any(
       (result) => result != ConnectivityResult.none,
     );
-    _connectionStatusController.add(hasConnection);
+    if (!_connectionStatusController.isClosed) {
+      _connectionStatusController.add(hasConnection);
+    }
   }
 
   void dispose() {
+    _subscription.cancel();
     _connectionStatusController.close();
   }
 }

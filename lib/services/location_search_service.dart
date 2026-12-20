@@ -1,28 +1,27 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../services/config.dart';
 
 class LocationSearchService {
   final http.Client client;
-  final String _apiKey = dotenv.env['OPENWEATHER_API_KEY'] ?? '';
+  final WeatherApi api;
 
-  LocationSearchService({http.Client? client})
+  LocationSearchService({http.Client? client, this.api = WeatherApi.configured})
     : client = client ?? http.Client();
 
   /// Search for locations by name
   /// Returns list of locations with city, state, country, lat, lon
   Future<List<LocationResult>> searchLocations(String query) async {
-    if (query.trim().isEmpty) return [];
+    if (!api.available || query.trim().isEmpty) return [];
 
     try {
-      final url = Uri.parse(
-        'http://api.openweathermap.org/geo/1.0/direct?q=$query&limit=5&appid=$_apiKey',
-      );
-
-      final response = await client.get(url);
+      final url = api.endpoint('locations', {'q': query.trim()});
+      final response = await client
+          .get(url)
+          .timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
-        final List<dynamic> data = jsonDecode(response.body);
+        final List<dynamic> data = jsonDecode(utf8.decode(response.bodyBytes));
         return data.map((json) => LocationResult.fromJson(json)).toList();
       }
 

@@ -37,12 +37,14 @@ class AirQualityCard extends StatelessWidget {
                 children: [
                   Icon(Icons.air, color: aqiColor, size: 28),
                   const SizedBox(width: 12),
-                  Text(
-                    AppLocalizations.of(context)!.airQuality,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(context)!.airQuality,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],

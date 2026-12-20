@@ -1,6 +1,7 @@
 // ignore_for_file: constant_identifier_names
 
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:hive/hive.dart';
 import '../models/cache_models.dart';
 import '../models/weather_model.dart';
@@ -12,9 +13,35 @@ class CacheService {
   static const String AQI_BOX = 'aqi_cache';
   static const String _kTempUnit = 'temp_unit';
 
+  /// Remove legacy location history even when those locations are never revisited.
+  static Future<void> prune() async {
+    final weather = await Hive.openBox<CachedWeather>(WEATHER_BOX);
+    final obsolete = weather.keys
+        .where(
+          (key) =>
+              key == 'current_location' ||
+              key.toString().startsWith('@') ||
+              weather.get(key)!.isExpired,
+        )
+        .toList();
+    if (obsolete.isNotEmpty) {
+      await weather.deleteAll(obsolete);
+      if (!kIsWeb) await weather.compact();
+    }
+    final air = await Hive.openBox<CachedAirQuality>(AQI_BOX);
+    final expired = air.keys.where((key) => air.get(key)!.isExpired).toList();
+    if (expired.isNotEmpty) await air.deleteAll(expired);
+  }
+
   /// Save weather data to Hive cache
-  static Future<void> saveWeather(String city, WeatherModel weather) async {
+  static Future<void> saveWeather(
+    String city,
+    WeatherModel weather, {
+    bool Function()? isCurrent,
+  }) async {
     final box = await Hive.openBox<CachedWeather>(WEATHER_BOX);
+    // Check after opening Hive, immediately before the synchronous put dispatch.
+    if (isCurrent != null && !isCurrent()) return;
     final jsonData = jsonEncode(weather.toJson());
 
     await box.put(

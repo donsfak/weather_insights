@@ -163,7 +163,7 @@ class WeatherModel {
       final avgFeels = sumFeels / count;
       final avgHumidity = (sumHumidity / count).round();
       final avgVisibility = sumVisibility / count;
-      final avgPressure = (sumPressure / count) ~/ count;
+      final avgPressure = sumPressure ~/ count;
       final avgWind = sumWind / count;
       final avgWindDir = (sumWindDir / count).round();
       final avgCloud = (sumCloud / count).round();

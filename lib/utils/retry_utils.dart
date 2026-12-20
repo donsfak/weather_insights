@@ -23,7 +23,7 @@ class RetryUtils {
 
         // ignore: avoid_print
         print(
-          'Retry attempt $attempts failed: $e. Retrying in ${delay.inMilliseconds}ms...',
+          'Retry attempt $attempts failed (${e.runtimeType}). Retrying in ${delay.inMilliseconds}ms...',
         );
 
         await Future.delayed(delay);

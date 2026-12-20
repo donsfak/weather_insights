@@ -84,10 +84,7 @@ class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
                     const Color(0xFF203A43),
                     const Color(0xFF2C5364),
                   ]
-                : [
-                    const Color(0xFF4FACFE), // Bright Blue
-                    const Color(0xFF00F2FE), // Cyan
-                  ],
+                : [const Color(0xFF15354D), const Color(0xFF17606A)],
           ),
         ),
         child: SafeArea(

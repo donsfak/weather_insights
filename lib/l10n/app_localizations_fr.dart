@@ -72,7 +72,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get weatherInsights => 'Météo Insights';
 
   @override
-  String get whatToWear => 'Quoi Porter';
+  String get whatToWear => 'Comment s’habiller';
 
   @override
   String get tShirt => 'T-shirt';
@@ -97,7 +97,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get radar => 'Radar';
 
   @override
-  String get hourlyForecast => 'Prévisions Horaires';
+  String get hourlyForecast => 'Prévisions horaires';
 
   @override
   String get sevenDays => '7 jours';
@@ -237,7 +237,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get precipStorm => 'Orage';
 
   @override
-  String get advancedAnalytics => 'Analyses Avancées';
+  String get advancedAnalytics => 'Analyses avancées';
 
   @override
   String get multiParameterAnalysis => 'Analyse Multi-Paramètres';
@@ -246,7 +246,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noDataAvailable => 'Aucune donnée disponible';
 
   @override
-  String get avgTemp => 'Temp Moy';
+  String get avgTemp => 'Température moyenne';
 
   @override
   String get avgHumidity => 'Humidité Moy';
@@ -273,7 +273,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get night => 'Nuit';
 
   @override
-  String get precipitationForecast => 'Prévisions de Précipitations';
+  String get precipitationForecast => 'Prévisions de pluie';
 
   @override
   String get likely => 'Probable';
@@ -282,14 +282,60 @@ class AppLocalizationsFr extends AppLocalizations {
   String get veryLikely => 'Très Probable';
 
   @override
-  String get temperatureHeatmap => 'Carte Thermique (7 Jours)';
+  String get temperatureHeatmap => 'Carte thermique';
 
   @override
   String get temperatureScale => 'Échelle de Température :';
+
+  @override
+  String get notificationDenied =>
+      'Pour recevoir les alertes, autorisez les notifications dans les réglages de votre appareil.';
 
   @override
   String get notifications => 'Notifications';
 
   @override
   String get enableNotifications => 'Activer les notifications';
+
+  @override
+  String get demo => 'Explorer la démo';
+
+  @override
+  String get sample => 'Données simulées';
+
+  @override
+  String get missingServer => 'Le serveur météo n’est pas configuré.';
+
+  @override
+  String get unknownCity => 'Ville introuvable';
+
+  @override
+  String get dailyOutlook => 'Prévisions par jour';
+
+  @override
+  String get trend => 'Évolution des températures';
+
+  @override
+  String get slogan => 'Quel temps fera-t-il ?';
+
+  @override
+  String get clearSky => 'Ciel dégagé';
+
+  @override
+  String get rainy => 'Pluie';
+
+  @override
+  String get cloudy => 'Nuageux';
+
+  @override
+  String get snowy => 'Neige';
+
+  @override
+  String get stormy => 'Orage';
+
+  @override
+  String get foggy => 'Brume';
+
+  @override
+  String get toggleTheme => 'Changer de thème';
 }

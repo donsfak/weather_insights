@@ -1,3 +1,4 @@
+import '../l10n/app_localizations.dart';
 // ignore_for_file: deprecated_member_use
 
 import 'package:fl_chart/fl_chart.dart';
@@ -16,7 +17,7 @@ class ForecastChart extends StatelessWidget {
       valueListenable: SettingsManager().isCelsius,
       builder: (context, isCelsius, _) {
         return Container(
-          height: 200,
+          height: 240,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white.withOpacity(0.1),
@@ -26,15 +27,32 @@ class ForecastChart extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                "Temperature Trend",
+              Text(
+                AppLocalizations.of(context)!.trend,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 18,
+                children: [
+                  for (final (label, color) in [
+                    ('Min', Colors.lightBlueAccent),
+                    ('Max', Colors.orangeAccent),
+                  ])
+                    Text(
+                      '● $label ${SettingsManager().tempUnit}',
+                      style: TextStyle(
+                        color: color,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 14),
               Expanded(
                 child: LineChart(
                   LineChartData(
@@ -102,13 +120,13 @@ class ForecastChart extends StatelessWidget {
                           return FlSpot(e.key.doubleValue, temp);
                         }).toList(),
                         isCurved: true,
-                        color: Colors.blueAccent,
+                        color: Colors.lightBlueAccent,
                         barWidth: 3,
                         isStrokeCapRound: true,
                         dotData: FlDotData(show: false),
                         belowBarData: BarAreaData(
                           show: true,
-                          color: Colors.blueAccent.withOpacity(0.1),
+                          color: Colors.lightBlueAccent.withOpacity(0.1),
                         ),
                       ),
                     ],

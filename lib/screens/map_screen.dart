@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../services/config.dart';
 import '../managers/settings_manager.dart';
 import '../services/weather_service.dart';
 import '../models/weather_model.dart';
@@ -37,7 +37,7 @@ class _MapScreenState extends State<MapScreen> {
 
   // Layer Control
   String _currentLayer = 'precipitation'; // precipitation, temp_new
-  final String _apiKey = dotenv.env['OPENWEATHER_API_KEY'] ?? '';
+  static const _api = WeatherApi.configured;
 
   @override
   void initState() {
@@ -60,6 +60,7 @@ class _MapScreenState extends State<MapScreen> {
 
       serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
+        if (!mounted) return;
         setState(() {
           _locationStatus = 'Location services disabled';
           _isLocationLoading = false;
@@ -72,6 +73,7 @@ class _MapScreenState extends State<MapScreen> {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
+          if (!mounted) return;
           setState(() {
             _locationStatus = 'Location permission denied';
             _isLocationLoading = false;
@@ -82,6 +84,7 @@ class _MapScreenState extends State<MapScreen> {
       }
 
       if (permission == LocationPermission.deniedForever) {
+        if (!mounted) return;
         setState(() {
           _locationStatus = 'Location permission denied forever';
           _isLocationLoading = false;
@@ -92,6 +95,7 @@ class _MapScreenState extends State<MapScreen> {
 
       await _getUserLocation();
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _locationStatus = 'Error: $e';
         _isLocationLoading = false;
@@ -103,6 +107,8 @@ class _MapScreenState extends State<MapScreen> {
   @override
   void dispose() {
     _animationTimer?.cancel();
+    _weatherService.client.close();
+    _mapController.dispose();
     super.dispose();
   }
 
@@ -117,10 +123,7 @@ class _MapScreenState extends State<MapScreen> {
         ),
       );
 
-      debugPrint(
-        '[MAP] Got position: ${position.latitude}, ${position.longitude}',
-      );
-
+      if (!mounted) return;
       setState(() {
         _userLocation = LatLng(position.latitude, position.longitude);
         _center = _userLocation!;
@@ -131,12 +134,14 @@ class _MapScreenState extends State<MapScreen> {
 
       // Move map to user location with animation
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         _mapController.move(_center, 13.0);
       });
 
       _fetchWeatherForLocation(_center);
     } catch (e) {
       debugPrint('[MAP] Error getting location: $e');
+      if (!mounted) return;
       setState(() {
         _locationStatus = 'Could not get location: $e';
         _isLocationLoading = false;
@@ -149,13 +154,18 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   Future<void> _fetchWeatherForLocation(LatLng location) async {
-    final weather = await _weatherService.fetchWeatherByCoords(
-      location.latitude,
-      location.longitude,
-    );
-    setState(() {
-      _weather = weather;
-    });
+    if (!_api.available) return;
+    try {
+      final weather = await _weatherService.fetchWeatherByCoords(
+        location.latitude,
+        location.longitude,
+      );
+      if (mounted && weather != null && weather.daily.isNotEmpty) {
+        setState(() => _weather = weather);
+      }
+    } catch (_) {
+      // Map tiles are independent of the optional forecast.
+    }
   }
 
   @override
@@ -182,7 +192,7 @@ class _MapScreenState extends State<MapScreen> {
                 urlTemplate:
                     'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
                 subdomains: const ['a', 'b', 'c', 'd'],
-                userAgentPackageName: 'com.example.weather_insights_app',
+                userAgentPackageName: 'app.weatherinsights.mobile',
                 tileProvider: NetworkTileProvider(),
               ),
               // Apple Weather-style Precipitation Overlay
@@ -194,16 +204,15 @@ class _MapScreenState extends State<MapScreen> {
               // Temperature layer (fallback)
               if (_currentLayer == 'temp_new')
                 TileLayer(
-                  urlTemplate:
-                      'https://tile.openweathermap.org/map/temp_new/{z}/{x}/{y}.png?appid=$_apiKey',
-                  userAgentPackageName: 'com.example.weather_insights_app',
+                  urlTemplate: _api.tiles,
+                  userAgentPackageName: 'app.weatherinsights.mobile',
                 ),
               // Radar Layer (RainViewer)
               if (_currentLayer == 'radar')
                 TileLayer(
                   urlTemplate:
                       'https://tile.rainviewer.com/img/radar_nowcast_10m/256/{z}/{x}/{y}/2/1_1.png',
-                  userAgentPackageName: 'com.example.weather_insights_app',
+                  userAgentPackageName: 'app.weatherinsights.mobile',
                 ),
               // User location marker
               if (_userLocation != null)
@@ -247,7 +256,7 @@ class _MapScreenState extends State<MapScreen> {
                   onPressed: () {
                     setState(() {
                       if (_currentLayer == 'precipitation') {
-                        _currentLayer = 'temp_new';
+                        _currentLayer = !_api.available ? 'radar' : 'temp_new';
                       } else if (_currentLayer == 'temp_new') {
                         _currentLayer = 'radar';
                       } else {

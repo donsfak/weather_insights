@@ -1,48 +1,27 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../services/config.dart';
 import '../models/air_quality_model.dart';
 import '../utils/exceptions.dart';
 import '../utils/retry_utils.dart';
 import 'cache_service.dart';
 
 class AirQualityService {
-  final String baseUrl =
-      'https://api.openweathermap.org/data/2.5/air_pollution';
+  final WeatherApi api;
   final http.Client client;
 
-  AirQualityService({http.Client? client}) : client = client ?? http.Client();
-
-  String? _apiKey() {
-    final envKey = dotenv.env['OPENWEATHER_API_KEY'];
-    if (envKey != null && envKey.isNotEmpty) return envKey;
-    final compileKey = const String.fromEnvironment('OPENWEATHER_API_KEY');
-    if (compileKey.isNotEmpty) return compileKey;
-    return null;
-  }
+  AirQualityService({http.Client? client, this.api = WeatherApi.configured})
+    : client = client ?? http.Client();
 
   Future<AirQualityModel?> fetchAirQuality(double lat, double lon) async {
-    final key = _apiKey();
-    if (key == null) {
-      throw WeatherException('API key not configured');
-    }
-
+    if (!api.available) return null;
     try {
-      final url = Uri.parse('$baseUrl?lat=$lat&lon=$lon&appid=$key');
-      // ignore: avoid_print
-      print('[AirQualityService] GET ${url.toString().replaceAll(key, '***')}');
-
-      // Try to get cached data first
+      final url = api.endpoint('air', {'lat': '$lat', 'lon': '$lon'});
       final cached = await CacheService.getCachedAirQuality(lat, lon);
-      if (cached != null) {
-        // ignore: avoid_print
-        print('[AirQualityService] Returning cached data for $lat, $lon');
-        return cached;
-      }
-
+      if (cached != null) return cached;
       final response = await RetryUtils.retry(
-        () => client.get(url),
+        () => client.get(url).timeout(const Duration(seconds: 10)),
         shouldRetry: (e) => e is SocketException || e is http.ClientException,
       );
 

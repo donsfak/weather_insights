@@ -12,6 +12,9 @@ void main() {
     setUpAll(() async {
       tempDir = await Directory.systemTemp.createTemp();
       Hive.init(tempDir.path);
+      if (!Hive.isAdapterRegistered(1)) {
+        Hive.registerAdapter(CachedAirQualityAdapter());
+      }
       if (!Hive.isAdapterRegistered(0)) {
         Hive.registerAdapter(CachedWeatherAdapter());
       }
@@ -24,6 +27,49 @@ void main() {
     tearDownAll(() async {
       await tempDir.delete(recursive: true);
     });
+
+    test(
+      'Startup prunes legacy GPS keys and expired entries without losing valid cities',
+      () async {
+        final weather = await Hive.openBox<CachedWeather>(
+          CacheService.WEATHER_BOX,
+        );
+        final now = DateTime.now();
+        final old = now.subtract(const Duration(hours: 3));
+        for (final key in [
+          '@5.304,-4.009',
+          'current_location',
+          'paris',
+          'expired',
+        ]) {
+          await weather.put(
+            key,
+            CachedWeather(
+              city: key,
+              jsonData: '{}',
+              timestamp: key == 'expired' ? old : now,
+            ),
+          );
+        }
+        final air = await Hive.openBox<CachedAirQuality>(CacheService.AQI_BOX);
+        await air.put(
+          'expired',
+          CachedAirQuality(lat: 1, lon: 2, jsonData: '{}', timestamp: old),
+        );
+        await Hive.close();
+        await CacheService.prune();
+        await CacheService.prune();
+        await Hive.close();
+        expect(
+          (await Hive.openBox<CachedWeather>(CacheService.WEATHER_BOX)).keys,
+          ['paris'],
+        );
+        expect(
+          (await Hive.openBox<CachedAirQuality>(CacheService.AQI_BOX)).isEmpty,
+          isTrue,
+        );
+      },
+    );
 
     test('saveWeather and getCachedWeather work correctly', () async {
       final weather = WeatherModel(

@@ -72,7 +72,7 @@ class _PrecipitationOverlayState extends State<PrecipitationOverlay>
           0, // x placeholder
           0, // y placeholder
         ).replaceAll('/0/0/0/', '/{z}/{x}/{y}/'),
-        userAgentPackageName: 'com.example.weather_insights_app',
+        userAgentPackageName: 'app.weatherinsights.mobile',
         tileBuilder: (context, widget, tile) {
           return ColorFiltered(
             colorFilter: ColorFilter.mode(

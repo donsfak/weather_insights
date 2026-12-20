@@ -1,3 +1,6 @@
+import 'package:weather_insights_app/services/config.dart';
+import 'dart:async';
+import 'package:weather_insights_app/services/cache_service.dart';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
@@ -9,16 +12,12 @@ import 'package:weather_insights_app/models/cache_models.dart';
 import 'package:hive/hive.dart';
 import '../mocks.mocks.dart';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-
 void main() {
   group('WeatherService', () {
     late WeatherService weatherService;
     late MockClient mockClient;
 
     setUpAll(() async {
-      await dotenv.load(fileName: "${Directory.current.path}/test/.env.test");
-
       // Initialize Hive for testing
       final tempDir = await Directory.systemTemp.createTemp();
       Hive.init(tempDir.path);
@@ -29,7 +28,10 @@ void main() {
 
     setUp(() async {
       mockClient = MockClient();
-      weatherService = WeatherService(client: mockClient);
+      weatherService = WeatherService(
+        client: mockClient,
+        api: const WeatherApi('https://weather.example'),
+      );
       await Hive.deleteFromDisk(); // Clear cache before each test
     });
 
@@ -40,9 +42,13 @@ void main() {
           'test/fixtures/weather_response.json',
         ).readAsStringSync();
 
-        when(
-          mockClient.get(any),
-        ).thenAnswer((_) async => http.Response(mockResponse, 200));
+        when(mockClient.get(any)).thenAnswer((invocation) async {
+          final uri = invocation.positionalArguments.first as Uri;
+          if (uri.host == 'api.open-meteo.com') {
+            return http.Response('{"daily":{"uv_index_max":[4]}}', 200);
+          }
+          return http.Response(mockResponse, 200);
+        });
 
         // Act
         final result = await weatherService.fetchWeather('London');
@@ -80,6 +86,66 @@ void main() {
       });
     });
 
+    test('Late response cannot replace a newer refresh in Hive', () async {
+      final fixture = File(
+        'test/fixtures/weather_response.json',
+      ).readAsStringSync();
+      final first = Completer<http.Response>();
+      final second = Completer<http.Response>();
+      var calls = 0;
+      when(mockClient.get(any)).thenAnswer((invocation) async {
+        final url = invocation.positionalArguments.first as Uri;
+        if (url.host == 'api.open-meteo.com') return http.Response('', 503);
+        return ++calls == 1 ? first.future : second.future;
+      });
+      final oldRequest = weatherService.fetchWeather('Zocca', refresh: true);
+      final other = WeatherService(
+        client: mockClient,
+        api: const WeatherApi('https://weather.example'),
+      );
+      final newRequest = other.fetchWeather('zocca', refresh: true);
+      second.complete(http.Response(fixture.replaceAll('296.76', '27.0'), 200));
+      expect((await newRequest)!.hourly.first.temp, 27);
+      first.complete(http.Response(fixture, 200));
+      expect((await oldRequest)!.hourly.first.temp, 296.76);
+      await Hive.close();
+      expect(
+        (await CacheService.getCachedWeather('ZOCCA'))!.hourly.first.temp,
+        27,
+      );
+      expect(calls, 2);
+    });
+
+    test(
+      'A cache hit during a refresh does not invalidate the network write',
+      () async {
+        final fixture = File(
+          'test/fixtures/weather_response.json',
+        ).readAsStringSync();
+        final pending = Completer<http.Response>();
+        var calls = 0;
+        when(mockClient.get(any)).thenAnswer((invocation) async {
+          final url = invocation.positionalArguments.first as Uri;
+          if (url.host == 'api.open-meteo.com') return http.Response('', 503);
+          if (++calls == 1) return http.Response(fixture, 200);
+          return pending.future;
+        });
+        await weatherService.fetchWeather('Zocca');
+        final refresh = weatherService.fetchWeather('Zocca', refresh: true);
+        final cached = await weatherService.fetchWeather('Zocca');
+        expect(cached!.hourly.first.temp, 296.76);
+        pending.complete(
+          http.Response(fixture.replaceAll('296.76', '24.0'), 200),
+        );
+        await refresh;
+        expect(
+          (await CacheService.getCachedWeather('Zocca'))!.hourly.first.temp,
+          24,
+        );
+        expect(calls, 2);
+      },
+    );
+
     group('fetchWeatherByCoords', () {
       test('returns WeatherModel when API call is successful', () async {
         // Arrange
@@ -87,9 +153,13 @@ void main() {
           'test/fixtures/weather_response.json',
         ).readAsStringSync();
 
-        when(
-          mockClient.get(any),
-        ).thenAnswer((_) async => http.Response(mockResponse, 200));
+        when(mockClient.get(any)).thenAnswer((invocation) async {
+          final uri = invocation.positionalArguments.first as Uri;
+          if (uri.host == 'api.open-meteo.com') {
+            return http.Response('{"daily":{"uv_index_max":[4]}}', 200);
+          }
+          return http.Response(mockResponse, 200);
+        });
 
         // Act
         final result = await weatherService.fetchWeatherByCoords(
@@ -100,6 +170,9 @@ void main() {
         // Assert
         expect(result, isA<WeatherModel>());
         expect(result?.city, 'Zocca');
+        await weatherService.fetchWeatherByCoords(48.8566, 2.3522);
+        final box = await Hive.openBox<CachedWeather>(CacheService.WEATHER_BOX);
+        expect(box.isEmpty, isTrue);
       });
     });
   });

@@ -2,14 +2,12 @@
 
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'models/cache_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'managers/settings_manager.dart';
-import 'services/widget_service.dart';
+import 'services/cache_service.dart';
 import 'services/notification_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/app_localizations.dart';
@@ -17,17 +15,18 @@ import 'l10n/app_localizations.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize widget service
-  await WidgetService.initialize();
-
   // Initialize notification service
   await NotificationService.initialize();
 
-  await dotenv.load(fileName: ".env");
   await Hive.initFlutter();
   Hive.registerAdapter(CachedWeatherAdapter());
   Hive.registerAdapter(CachedAirQualityAdapter());
 
+  try {
+    await CacheService.prune();
+  } catch (error) {
+    debugPrint('Cache maintenance failed: ${error.runtimeType}');
+  }
   await SettingsManager().init();
 
   final prefs = await SharedPreferences.getInstance();
@@ -51,17 +50,30 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   late ThemeMode _themeMode;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
     _themeMode = widget.initialThemeMode;
+    _lifecycle = AppLifecycleListener(
+      onResume: SettingsManager().syncNotifications,
+    );
   }
 
   Future<void> _toggleTheme() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
-      if (_themeMode == ThemeMode.light) {
+      if (_themeMode == ThemeMode.light ||
+          (_themeMode == ThemeMode.system &&
+              MediaQuery.platformBrightnessOf(context) == Brightness.light)) {
         _themeMode = ThemeMode.dark;
         prefs.setString('themeMode', 'dark');
       } else {
@@ -91,43 +103,36 @@ class _MyAppState extends State<MyApp> {
             Locale('en'), // English
             Locale('fr'), // French
           ],
-          theme: ThemeData(
-            brightness: Brightness.light,
-            primarySwatch: Colors.blue,
-            scaffoldBackgroundColor: const Color(0xFF667eea),
-            cardColor: Colors.white.withOpacity(0.2),
-            textTheme: GoogleFonts.poppinsTextTheme(ThemeData.light().textTheme)
-                .apply(
-                  bodyColor: Colors.white,
-                  displayColor: Colors.white,
-                  fontFamilyFallback: [
-                    'Noto Sans',
-                    'Noto Sans Symbols',
-                    'Noto Color Emoji',
-                  ],
-                ),
-          ),
-          darkTheme: ThemeData(
-            brightness: Brightness.dark,
-            scaffoldBackgroundColor: const Color(0xFF1E3C72),
-            cardColor: Colors.black.withOpacity(0.2),
-            textTheme: GoogleFonts.poppinsTextTheme(ThemeData.dark().textTheme)
-                .apply(
-                  bodyColor: Colors.white,
-                  displayColor: Colors.white,
-                  fontFamilyFallback: [
-                    'Noto Sans',
-                    'Noto Sans Symbols',
-                    'Noto Color Emoji',
-                  ],
-                ),
-          ),
-          home: HomeScreen(
-            onToggleTheme: _toggleTheme,
-            isDarkMode: _themeMode == ThemeMode.dark,
-          ),
+          theme: appTheme(Brightness.light),
+          darkTheme: appTheme(Brightness.dark),
+          home: HomeScreen(onToggleTheme: _toggleTheme),
         );
       },
     );
   }
+}
+
+ThemeData appTheme(Brightness brightness) {
+  final scheme = ColorScheme.fromSeed(
+    seedColor: const Color(0xff12656c),
+    brightness: brightness,
+  );
+  return ThemeData(
+    colorScheme: scheme,
+    scaffoldBackgroundColor: brightness == Brightness.light
+        ? const Color(0xfff2f6f6)
+        : const Color(0xff0c1923),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: scheme.surfaceContainerLowest,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(22),
+        borderSide: BorderSide(color: scheme.outlineVariant),
+      ),
+    ),
+  );
 }

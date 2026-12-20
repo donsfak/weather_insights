@@ -8,23 +8,11 @@ import 'dart:io';
 class WidgetService {
   static const String _widgetName = 'WeatherWidget';
 
-  /// Initialize the widget service
-  static Future<void> initialize() async {
-    if (kIsWeb) return;
-    if (!Platform.isAndroid && !Platform.isIOS) return;
-
-    try {
-      await HomeWidget.setAppGroupId('group.weather.insights');
-      debugPrint('[WidgetService] Initialized');
-    } catch (e) {
-      debugPrint('[WidgetService] Error initializing: $e');
-    }
-  }
-
   /// Update widget with current weather data
   static Future<void> updateWidget(WeatherModel? weather) async {
     if (kIsWeb) return;
-    if (!Platform.isAndroid && !Platform.isIOS) return;
+    // Only Android has a native widget target in this project.
+    if (!Platform.isAndroid) return;
 
     if (weather == null) {
       debugPrint('[WidgetService] No weather data to update widget');
@@ -53,7 +41,7 @@ class WidgetService {
       await HomeWidget.saveWidgetData<int>('humidity', currentDay.humidity);
       await HomeWidget.saveWidgetData<String>(
         'wind',
-        '${currentDay.wind.toStringAsFixed(1)} ${SettingsManager().speedUnit}',
+        '${SettingsManager().convertSpeed(currentDay.wind).toStringAsFixed(1)} ${SettingsManager().speedUnit}',
       );
 
       // Save 3-day forecast for medium widget

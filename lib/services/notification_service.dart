@@ -14,7 +14,14 @@ class NotificationService {
     const androidSettings = AndroidInitializationSettings(
       '@mipmap/ic_launcher',
     );
-    const initSettings = InitializationSettings(android: androidSettings);
+    const initSettings = InitializationSettings(
+      android: androidSettings,
+      iOS: DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
+      ),
+    );
 
     await _notifications.initialize(
       initSettings,
@@ -27,14 +34,38 @@ class NotificationService {
     debugPrint('[NotificationService] Initialized');
   }
 
-  static Future<void> requestPermissions() async {
-    final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
-        _notifications
-            .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin
-            >();
-
-    await androidImplementation?.requestNotificationsPermission();
+  static Future<bool> hasPermission({bool request = false}) async {
+    try {
+      final ios = _notifications
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
+      if (ios != null) {
+        if (request &&
+            await ios.requestPermissions(
+                  alert: true,
+                  badge: true,
+                  sound: true,
+                ) !=
+                true) {
+          return false;
+        }
+        final status = await ios.checkPermissions();
+        return status != null && status.isEnabled && status.isAlertEnabled;
+      }
+      final android = _notifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (android == null) return false;
+      if (request && await android.requestNotificationsPermission() != true) {
+        return false;
+      }
+      return await android.areNotificationsEnabled() == true;
+    } catch (error) {
+      debugPrint('Notification permission unavailable: ${error.runtimeType}');
+      return false;
+    }
   }
 
   /// Show weather alert notification

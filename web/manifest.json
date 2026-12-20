@@ -1,11 +1,11 @@
 {
-    "name": "weather_insights_app",
-    "short_name": "weather_insights_app",
+    "name": "Weather Insights",
+    "short_name": "Weather Insights",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#15354D",
+    "theme_color": "#15354D",
+    "description": "Weather forecasts, air quality and precipitation maps.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
