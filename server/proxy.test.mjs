@@ -58,3 +58,15 @@ test('errors never include upstream diagnostics',async t=>{
     assert.equal((await r.text()).includes(key),false);
   }
 });
+
+test('upstream failures return only stable error categories',async t=>{
+  for(const [status,code] of [[401,'PROVIDER_AUTH'],[403,'PROVIDER_DENIED'],[500,'PROVIDER_ERROR'],[null,'PROVIDER_CONNECTION']]){
+    const {get}=await setup(t,{request:async()=>{
+      if (!status) throw Error(key);
+      return new Response(key,{status});
+    }});
+    const result=await get('/v1/current?lat=5.35&lon=-4');
+    assert.equal(result.status,502);
+    assert.deepEqual(await result.json(),{message:'Weather unavailable',code});
+  }
+});

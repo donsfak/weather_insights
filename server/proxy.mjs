@@ -42,9 +42,9 @@ export function weatherServer({key, origin, budget = 55, request = fetch}) {
   return createServer({maxHeaderSize:8192, requestTimeout:10000}, async (req,res) => {
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Cache-Control','no-store');
-    const reply = (status, message) => {
+    const reply = (status, message, code) => {
       res.writeHead(status, {'Content-Type':'application/json'});
-      res.end(JSON.stringify({message}));
+      res.end(JSON.stringify({message, code}));
     };
     if (req.method !== 'GET') return reply(405,'GET only');
     if (req.headers.origin) {
@@ -71,7 +71,11 @@ export function weatherServer({key, origin, budget = 55, request = fetch}) {
       if (result.status !== 200) {
         await result.body?.cancel();
         const status = [404,429].includes(result.status) ? result.status : 502;
-        return reply(status,'Weather unavailable');
+        // Only expose a fixed category, never the provider's response or URL.
+        const code = result.status === 401 ? 'PROVIDER_AUTH' :
+          result.status === 403 ? 'PROVIDER_DENIED' :
+          status === 502 ? 'PROVIDER_ERROR' : undefined;
+        return reply(status,'Weather unavailable',code);
       }
       const mime = png ? 'image/png' : 'application/json';
       if (result.headers.get('content-type')?.split(';')[0] !== mime) {
@@ -84,7 +88,7 @@ export function weatherServer({key, origin, budget = 55, request = fetch}) {
       res.writeHead(200,{'Content-Type':mime});
       res.end(body);
     } catch {
-      reply(502,'Weather unavailable');
+      reply(502,'Weather unavailable','PROVIDER_CONNECTION');
     }
   });
 }
