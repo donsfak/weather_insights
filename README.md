@@ -21,6 +21,8 @@ Captures réalisées sur Android 15 avec les données de test [Open-Meteo](https
 3. Dans **Tools → Device Manager**, démarrer **Weather_Insights_API_35** si nécessaire. Sélectionner cet appareil puis cliquer sur **Run ▶**.
 4. Rechercher **Abidjan** avec Internet ou choisir **Explorer la démo** pour les données simulées. Dans les paramètres, changer la langue, les unités ou retrouver une ville enregistrée.
 
+Pour tester le serveur après son déploiement, sélectionner **Weather Insights - Railway** dans Android Studio. Cette configuration passe uniquement le domaine public au client.
+
 En mode Debug, quand WEATHER_API_URL est absente, les recherches par ville utilisent [Open-Meteo](https://open-meteo.com/) et GeoNames. La carte principale affiche les conditions actuelles et leur horodatage. Les prévisions sont regroupées par tranches de trois heures à l’heure de la ville. Le décalage UTC fourni au chargement reste fixe pour la période affichée. Les extrêmes couvrent les créneaux disponibles, parfois une partie de la journée. Les recherches transmettent le nom de ville au service de géocodage et les coordonnées de la ville au fournisseur. Le mode de test sans clé est réservé aux [usages non commerciaux](https://open-meteo.com/en/terms). Données adaptées sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La qualité de l’air, les prévisions GPS et la couche de température nécessitent le serveur OpenWeather. Le mode démo reste disponible sans réseau.
 
 Commandes équivalentes depuis la racine, avec Flutter 3.47.4 et Dart 3.13.3 utilisés localement. Le projet demande Dart 3.11.0 au minimum dans la série 3.x.
@@ -75,15 +77,18 @@ Le service Node se déploie indépendamment du client Flutter. Dans Railway, rel
 | Paramètre | Valeur |
 |---|---|
 | Root Directory | `/server` |
-| Railway Config File | `/server/railway.json` |
+| Dockerfile | `Dockerfile` dans le dossier du service |
+| Watch Paths | `/server/**` |
+| Healthcheck | `/healthz`, délai de 60 secondes |
+| Redémarrage | `ON_FAILURE`, 3 tentatives maximum |
 | OPENWEATHER_API_KEY | Clé privée à saisir dans les variables du service Railway |
 | PORT | Fourni par Railway |
 | WEB_ORIGIN | Pour le client Web uniquement, origine HTTPS exacte du site sans barre finale |
 
-Le [fichier de configuration](server/railway.json) utilise le Dockerfile et contrôle `/healthz`. Conserver une seule réplique tant que la limite de requêtes est en mémoire. Après le déploiement, générer le domaine public et tester les données réelles depuis la racine du projet. Ce test consomme deux appels OpenWeather.
+Ces réglages sont appliqués directement au service Railway. Conserver une seule réplique tant que la limite de requêtes est en mémoire. Après le déploiement, tester les données réelles depuis la racine du projet. Ce test consomme deux appels OpenWeather.
 
 ```bash
-export WEATHER_API_URL=https://votre-domaine.up.railway.app
+export WEATHER_API_URL=https://weather-insights-api-production.up.railway.app
 node tool/check_weather_api.mjs
 flutter run --dart-define="WEATHER_API_URL=$WEATHER_API_URL"
 ```
