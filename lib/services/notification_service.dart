@@ -1,3 +1,6 @@
+import '../managers/settings_manager.dart';
+import '../l10n/weather_format.dart';
+import '../l10n/app_localizations.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/material.dart';
 import '../models/weather_model.dart';
@@ -70,16 +73,17 @@ class NotificationService {
 
   /// Show weather alert notification
   static Future<void> showWeatherAlert(WeatherAlert alert) async {
-    const androidDetails = AndroidNotificationDetails(
+    final t = lookupAppLocalizations(SettingsManager().locale.value);
+    final androidDetails = AndroidNotificationDetails(
       'weather_alerts',
-      'Weather Alerts',
-      channelDescription: 'Severe weather warnings and alerts',
+      t.alertTitle,
+      channelDescription: t.alertDesc,
       importance: Importance.max,
       priority: Priority.high,
       icon: '@mipmap/ic_launcher',
     );
 
-    const details = NotificationDetails(android: androidDetails);
+    final details = NotificationDetails(android: androidDetails);
 
     await _notifications.show(
       alert.hashCode,
@@ -99,21 +103,22 @@ class NotificationService {
     final today = weather.daily.first;
     final temp = today.temp.toStringAsFixed(0);
 
-    const androidDetails = AndroidNotificationDetails(
+    final t = lookupAppLocalizations(SettingsManager().locale.value);
+    final androidDetails = AndroidNotificationDetails(
       'daily_weather',
-      'Daily Weather',
-      channelDescription: 'Daily weather forecast summary',
+      t.dailySummary,
+      channelDescription: t.dailySummary,
       importance: Importance.defaultImportance,
       priority: Priority.defaultPriority,
       icon: '@mipmap/ic_launcher',
     );
 
-    const details = NotificationDetails(android: androidDetails);
+    final details = NotificationDetails(android: androidDetails);
 
     await _notifications.show(
       0,
-      '🌤️ Weather in ${weather.city}',
-      '$temp°C, ${today.condition}',
+      '🌤️ ${t.dailySummary} · ${weather.city}',
+      '$temp°C · ${t.condition(today.icon)}',
       details,
       payload: 'daily_summary',
     );

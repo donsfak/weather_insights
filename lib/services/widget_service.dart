@@ -1,3 +1,6 @@
+import 'package:intl/intl.dart';
+import '../l10n/weather_format.dart';
+import '../l10n/app_localizations.dart';
 import 'package:home_widget/home_widget.dart';
 import '../models/weather_model.dart';
 import '../managers/settings_manager.dart';
@@ -20,8 +23,12 @@ class WidgetService {
     }
 
     try {
+      final t = lookupAppLocalizations(SettingsManager().locale.value);
       final currentDay = weather.daily.first;
-      final temp = SettingsManager().convertTemp(currentDay.temp);
+      final current = weather.current;
+      final temp = SettingsManager().convertTemp(
+        current?.temp ?? currentDay.temp,
+      );
       final tempUnit = SettingsManager().tempUnit;
 
       // Save data to shared preferences for widget
@@ -32,16 +39,19 @@ class WidgetService {
       );
       await HomeWidget.saveWidgetData<String>(
         'condition',
-        currentDay.condition,
+        t.condition(current?.icon ?? currentDay.icon),
       );
       await HomeWidget.saveWidgetData<String>(
         'feelsLike',
-        '${SettingsManager().convertTemp(currentDay.feelsLike).toStringAsFixed(0)}$tempUnit',
+        '${SettingsManager().convertTemp(current?.feelsLike ?? currentDay.feelsLike).toStringAsFixed(0)}$tempUnit',
       );
-      await HomeWidget.saveWidgetData<int>('humidity', currentDay.humidity);
+      await HomeWidget.saveWidgetData<int>(
+        'humidity',
+        current?.humidity ?? currentDay.humidity,
+      );
       await HomeWidget.saveWidgetData<String>(
         'wind',
-        '${SettingsManager().convertSpeed(currentDay.wind).toStringAsFixed(1)} ${SettingsManager().speedUnit}',
+        '${t.number(SettingsManager().convertSpeed(current?.wind ?? currentDay.wind))} ${SettingsManager().speedUnit}',
       );
 
       // Save 3-day forecast for medium widget
@@ -54,11 +64,11 @@ class WidgetService {
         );
         await HomeWidget.saveWidgetData<String>(
           'day${i}_condition',
-          day.condition,
+          t.condition(day.icon),
         );
         await HomeWidget.saveWidgetData<String>(
           'day${i}_date',
-          _formatDate(day.date, i),
+          DateFormat.E(t.localeName).format(day.date),
         );
       }
 
@@ -78,15 +88,6 @@ class WidgetService {
     } catch (e) {
       debugPrint('[WidgetService] Error updating widget: $e');
     }
-  }
-
-  /// Format date for display
-  static String _formatDate(DateTime date, int index) {
-    if (index == 0) return 'Today';
-    if (index == 1) return 'Tomorrow';
-
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    return days[date.weekday % 7];
   }
 
   /// Format time for display

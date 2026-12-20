@@ -12,10 +12,11 @@ function destination(pathname, params) {
     return new URL(`https://tile.openweathermap.org/map/temp_new/${z}/${x}/${y}.png`);
   }
   const forecast = pathname === '/v1/forecast';
+  const current = pathname === '/v1/current';
   const locations = pathname === '/v1/locations';
-  if (!forecast && !locations && pathname !== '/v1/air') return;
+  if (!forecast && !current && !locations && pathname !== '/v1/air') return;
   const url = new URL(locations ? '/geo/1.0/direct' :
-    forecast ? '/data/2.5/forecast' : '/data/2.5/air_pollution', api);
+    forecast ? '/data/2.5/forecast' : current ? '/data/2.5/weather' : '/data/2.5/air_pollution', api);
   const city = params.get('q')?.trim();
   if ((locations || forecast) && params.size === 1 && city &&
       city.length <= 120 && !/[\x00-\x1f\x7f]/u.test(city)) {
@@ -27,7 +28,7 @@ function destination(pathname, params) {
       url.searchParams.set(name, value);
     }
   } else return;
-  if (forecast) url.searchParams.set('units','metric');
+  if (forecast || current) url.searchParams.set('units','metric');
   if (locations) url.searchParams.set('limit','5');
   return url;
 }

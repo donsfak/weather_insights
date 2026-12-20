@@ -202,7 +202,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aqiPoor => 'Poor';
 
   @override
-  String get aqiVeryPoor => 'Very Poor';
+  String get aqiVeryPoor => 'Very poor';
 
   @override
   String get aqiRecGood => 'Air quality is good. Ideal for outdoor activities.';
@@ -337,4 +337,160 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toggleTheme => 'Switch theme';
+
+  @override
+  String get overview => 'Overview';
+
+  @override
+  String get hourly => 'Hourly';
+
+  @override
+  String get trendTab => 'Trend';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get conditions => 'Conditions';
+
+  @override
+  String get weatherLabel => 'Weather';
+
+  @override
+  String get windPressure => 'Wind and pressure';
+
+  @override
+  String get windSpeed => 'Wind speed';
+
+  @override
+  String get direction => 'Direction';
+
+  @override
+  String get sunPath => 'Sun path';
+
+  @override
+  String get sunrise => 'Sunrise';
+
+  @override
+  String get sunset => 'Sunset';
+
+  @override
+  String get unknown => 'Unknown';
+
+  @override
+  String get pollen => 'Pollen and allergies';
+
+  @override
+  String get dominant => 'Dominant pollen';
+
+  @override
+  String get pollenLow => 'Low pollen levels.';
+
+  @override
+  String get pollenModerate => 'Moderate pollen levels.';
+
+  @override
+  String get pollenHigh => 'High pollen levels.';
+
+  @override
+  String get pollenVeryHigh => 'Very high pollen levels.';
+
+  @override
+  String get pollenExtreme => 'Extreme pollen levels.';
+
+  @override
+  String get locating => 'Finding your location…';
+
+  @override
+  String get selectedCity => 'Selected city';
+
+  @override
+  String get gpsOff => 'Location services disabled';
+
+  @override
+  String get gpsDenied => 'Location access denied';
+
+  @override
+  String get gpsSettings => 'Allow location access in settings.';
+
+  @override
+  String get gpsError => 'Location unavailable';
+
+  @override
+  String get located => 'Location found';
+
+  @override
+  String get recenter => 'Recenter map';
+
+  @override
+  String get zoomIn => 'Zoom in';
+
+  @override
+  String get zoomOut => 'Zoom out';
+
+  @override
+  String get playRadar => 'Play animation';
+
+  @override
+  String get pauseRadar => 'Pause animation';
+
+  @override
+  String get radarUnavailable => 'Radar unavailable';
+
+  @override
+  String get radarLoading => 'Loading radar…';
+
+  @override
+  String get alertTitle => 'Weather alerts';
+
+  @override
+  String get alertDesc => 'Severe weather warnings and alerts';
+
+  @override
+  String get dailySummary => 'Daily weather summary';
+
+  @override
+  String get addFavorite => 'Save this city';
+
+  @override
+  String get removeFavorite => 'Remove this city';
+
+  @override
+  String get sourceLabel => 'Source';
+
+  @override
+  String get precipTooltip => 'Chance of rain';
+
+  @override
+  String get partlyCloudy => 'Partly cloudy';
+
+  @override
+  String get dateLabel => 'Date';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
+  String get localTime => 'Local time';
+
+  @override
+  String get updated => 'Updated';
+
+  @override
+  String get currentWeather => 'Now';
+
+  @override
+  String get lastReading => 'Last reading';
+
+  @override
+  String get forecastRange => 'Forecast range';
+
+  @override
+  String get peakRain => 'Peak chance';
+
+  @override
+  String get chartValues => 'Show values';
 }

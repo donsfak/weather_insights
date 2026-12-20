@@ -1,3 +1,4 @@
+import '../l10n/weather_format.dart';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 
@@ -41,7 +42,7 @@ class UVIndexCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                uvIndex.toStringAsFixed(1),
+                AppLocalizations.of(context)!.number(uvIndex),
                 style: TextStyle(
                   fontSize: 48,
                   fontWeight: FontWeight.bold,
@@ -64,10 +65,7 @@ class UVIndexCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       _getUVRecommendation(context, uvIndex),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.white70,
-                      ),
+                      style: const TextStyle(fontSize: 12, color: Colors.white),
                     ),
                   ],
                 ),
@@ -103,12 +101,12 @@ class UVIndexCard extends StatelessWidget {
         const Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('0', style: TextStyle(fontSize: 10, color: Colors.white60)),
-            Text('2', style: TextStyle(fontSize: 10, color: Colors.white60)),
-            Text('5', style: TextStyle(fontSize: 10, color: Colors.white60)),
-            Text('7', style: TextStyle(fontSize: 10, color: Colors.white60)),
-            Text('10', style: TextStyle(fontSize: 10, color: Colors.white60)),
-            Text('11+', style: TextStyle(fontSize: 10, color: Colors.white60)),
+            Text('0', style: TextStyle(fontSize: 13, color: Colors.white)),
+            Text('2', style: TextStyle(fontSize: 13, color: Colors.white)),
+            Text('5', style: TextStyle(fontSize: 13, color: Colors.white)),
+            Text('7', style: TextStyle(fontSize: 13, color: Colors.white)),
+            Text('10', style: TextStyle(fontSize: 13, color: Colors.white)),
+            Text('11+', style: TextStyle(fontSize: 13, color: Colors.white)),
           ],
         ),
       ],

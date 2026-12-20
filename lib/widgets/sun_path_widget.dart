@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import '../l10n/app_localizations.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
@@ -28,8 +29,8 @@ class SunPathWidget extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Text(
-            "Sun Path",
+          Text(
+            AppLocalizations.of(context)!.sunPath,
             style: TextStyle(
               color: Colors.white,
               fontSize: 18,
@@ -53,8 +54,8 @@ class SunPathWidget extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    "Sunrise",
+                  Text(
+                    AppLocalizations.of(context)!.sunrise,
                     style: TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                   Text(
@@ -69,8 +70,8 @@ class SunPathWidget extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Text(
-                    "Sunset",
+                  Text(
+                    AppLocalizations.of(context)!.sunset,
                     style: TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                   Text(

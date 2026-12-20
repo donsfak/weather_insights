@@ -23,23 +23,24 @@ test('requires server configuration',()=>{
   assert.throws(()=>weatherServer({}));
   assert.throws(()=>weatherServer({key,budget:0}));
 });
-test('forwards only the four configured services and adds credentials internally',async t=>{
+test('forwards only the configured services and adds credentials internally',async t=>{
   const {get,calls}=await setup(t);
-  for(const route of ['forecast?q=Saint-%C3%89tienne','forecast?lat=0&lon=-4.1','air?lat=48&lon=2','locations?q=Paris','tiles/4/1/2.png']){
+  for(const route of ['forecast?q=Saint-%C3%89tienne','forecast?lat=0&lon=-4.1','air?lat=48&lon=2','locations?q=Paris','tiles/4/1/2.png','current?lat=5&lon=-4']){
     const response=await get('/v1/'+route,{headers:{origin}});
     assert.equal(response.status,200);
     assert.equal(response.headers.get('access-control-allow-origin'),origin);
     assert.equal((await response.text()).includes(key),false);
   }
-  assert.deepEqual(calls.map(u=>u.pathname),['/data/2.5/forecast','/data/2.5/forecast','/data/2.5/air_pollution','/geo/1.0/direct','/map/temp_new/4/1/2.png']);
+  assert.deepEqual(calls.map(u=>u.pathname),['/data/2.5/forecast','/data/2.5/forecast','/data/2.5/air_pollution','/geo/1.0/direct','/map/temp_new/4/1/2.png','/data/2.5/weather']);
   assert.equal(calls[0].searchParams.get('q'),'Saint-Étienne');
+  assert.equal(calls[5].searchParams.get('units'),'metric');
   assert.equal(calls[0].searchParams.get('units'),'metric');
   assert.equal(calls[3].searchParams.get('limit'),'5');
   for(const url of calls)assert.equal(url.searchParams.get('appid'),key);
 });
 test('invalid input does not use quota',async t=>{
   const {get,calls}=await setup(t,{budget:1});
-  for(const route of ['forecast?q=','air?lat=91&lon=0','forecast?q=A&q=B','tiles/3/8/0.png','locations?q=a&limit=1']){
+  for(const route of ['current?q=Paris','forecast?q=','air?lat=91&lon=0','forecast?q=A&q=B','tiles/3/8/0.png','locations?q=a&limit=1']){
     assert.equal((await get('/v1/'+route)).status,400);
   }
   assert.equal((await get('/v1/forecast?q=Paris',{headers:{origin:'https://other.example'}})).status,403);

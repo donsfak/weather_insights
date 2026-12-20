@@ -1,3 +1,4 @@
+import '../models/current_conditions.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
@@ -42,30 +43,64 @@ class OpenMeteoPreview {
         'longitude': place['longitude'].toString(),
         'forecast_hours': '120',
         'wind_speed_unit': 'ms',
-        'timezone': 'GMT',
+        'timezone': 'auto',
+        'current':
+            'temperature_2m,apparent_temperature,relative_humidity_2m,pressure_msl,wind_speed_10m,weather_code,is_day',
         'hourly':
             'temperature_2m,apparent_temperature,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_direction_10m,weather_code,precipitation,precipitation_probability,cloud_cover,visibility,is_day',
       }),
     );
-    return parse(place, data['hourly']);
+    return parse(
+      place,
+      data['hourly'],
+      offset: data['utc_offset_seconds'] ?? 0,
+      current: data['current'],
+    );
+  }
+
+  static (String, String) _condition(int code) => switch (code) {
+    0 => ('clear sky', '01'),
+    1 || 2 => ('few clouds', '02'),
+    3 => ('overcast clouds', '04'),
+    45 || 48 => ('fog', '50'),
+    >= 95 => ('thunderstorm', '11'),
+    71 || 73 || 75 || 77 || 85 || 86 => ('snow', '13'),
+    _ => ('rain', '10'),
+  };
+
+  static CurrentConditions? _current(Map<String, dynamic>? c, int offset) {
+    if (c == null) return null;
+    try {
+      final (name, code) = _condition(c['weather_code']);
+      return CurrentConditions(
+        timestamp: DateTime.parse(
+          '${c["time"]}Z',
+        ).subtract(Duration(seconds: offset)),
+        temp: (c['temperature_2m'] as num).toDouble(),
+        feelsLike: (c['apparent_temperature'] as num).toDouble(),
+        humidity: (c['relative_humidity_2m'] as num).round(),
+        pressure: (c['pressure_msl'] as num).round(),
+        wind: (c['wind_speed_10m'] as num).toDouble(),
+        icon: '$code${c["is_day"] == 1 ? "d" : "n"}',
+        condition: name,
+      );
+    } on TypeError {
+      return null;
+    } on FormatException {
+      return null;
+    }
   }
 
   static WeatherModel parse(
     Map<String, dynamic> place,
-    Map<String, dynamic> h,
-  ) {
+    Map<String, dynamic> h, {
+    int offset = 0,
+    Map<String, dynamic>? current,
+  }) {
     final times = h['time'] as List;
     final slots = <Map<String, dynamic>>[];
     for (int i = 0; i < times.length; i += 3) {
-      final (name, code) = switch (h['weather_code'][i] as int) {
-        0 => ('clear sky', '01'),
-        1 || 2 => ('few clouds', '02'),
-        3 => ('overcast clouds', '04'),
-        45 || 48 => ('fog', '50'),
-        >= 95 => ('thunderstorm', '11'),
-        71 || 73 || 75 || 77 || 85 || 86 => ('snow', '13'),
-        _ => ('rain', '10'),
-      };
+      final (name, code) = _condition(h['weather_code'][i]);
       num rain = 0, probability = 0;
       for (int j = i; j < i + 3 && j < times.length; j++) {
         rain += h['precipitation'][j] as num? ?? 0;
@@ -73,7 +108,9 @@ class OpenMeteoPreview {
         if (pop > probability) probability = pop;
       }
       slots.add({
-        'dt_txt': '${times[i].replaceFirst("T", " ")}:00',
+        'dt':
+            DateTime.parse('${times[i]}Z').millisecondsSinceEpoch ~/ 1000 -
+            offset,
         'main': {
           'temp': h['temperature_2m'][i],
           'feels_like': h['apparent_temperature'][i],
@@ -96,12 +133,17 @@ class OpenMeteoPreview {
         ],
       });
     }
-    return WeatherModel.fromJson({
-      'city': {
-        'name': place['name'],
-        'coord': {'lat': place['latitude'], 'lon': place['longitude']},
+    return WeatherModel.fromJson(
+      {
+        'city': {
+          'name': place['name'],
+          'timezone': offset,
+          'coord': {'lat': place['latitude'], 'lon': place['longitude']},
+        },
+        'list': slots,
       },
-      'list': slots,
-    });
+      current: _current(current, offset),
+      fetchedAt: DateTime.now().toUtc(),
+    );
   }
 }

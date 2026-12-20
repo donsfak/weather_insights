@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Your location is used to center the weather map and display your local forecast.</string>
+	<string>Votre position permet de centrer la carte et d’afficher les prévisions locales.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Weather Insights</string>
 	<key>CFBundleExecutable</key>

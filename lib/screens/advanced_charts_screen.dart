@@ -1,3 +1,5 @@
+import '../widgets/chart_values.dart';
+import '../l10n/weather_format.dart';
 import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -19,13 +21,8 @@ class AdvancedChartsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final slots = weatherData.hourly;
-    final nextDay = slots
-        .where(
-          (h) => h.dateTime.isBefore(
-            slots.first.dateTime.add(const Duration(hours: 24)),
-          ),
-        )
-        .toList();
+    final timeLabel = weatherData.offsetSeconds == null ? 'UTC' : t.localTime;
+    final nextDay = weatherData.next24Hours;
     return DefaultTabController(
       length: 4,
       child: Scaffold(
@@ -52,12 +49,12 @@ class AdvancedChartsScreen extends StatelessWidget {
                     if (slots.isEmpty)
                       Text(t.noDataAvailable)
                     else
-                      _Trends(slots: slots),
+                      _Trends(slots: slots, timeLabel: timeLabel),
                     if (weatherData.daily.isEmpty)
                       Text(t.noDataAvailable)
                     else
                       _Radar(day: weatherData.daily.first),
-                    _Comparison(hours: nextDay),
+                    _Comparison(hours: nextDay, timeLabel: timeLabel),
                     _Heatmap(days: weatherData.daily),
                   ])
                     SingleChildScrollView(
@@ -81,7 +78,8 @@ class AdvancedChartsScreen extends StatelessWidget {
 
 class _Trends extends StatefulWidget {
   final List<HourlyForecast> slots;
-  const _Trends({required this.slots});
+  final String timeLabel;
+  const _Trends({required this.slots, required this.timeLabel});
   @override
   State<_Trends> createState() => _TrendsState();
 }
@@ -119,7 +117,7 @@ class _TrendsState extends State<_Trends> {
       spacing: 14,
       children: [
         Text(
-          '${t.multiParameterAnalysis} · UTC',
+          '${t.multiParameterAnalysis} · ${widget.timeLabel}',
           style: Theme.of(context).textTheme.titleLarge,
         ),
         Wrap(
@@ -147,12 +145,28 @@ class _TrendsState extends State<_Trends> {
               style: TextStyle(color: color, fontWeight: FontWeight.bold),
             ),
             Text(
-              '${[t.avgTemp, t.avgHumidity, t.avgWind][index]}  ${(values.reduce((a, b) => a + b) / values.length).toStringAsFixed(1)} $unit',
+              '${[t.avgTemp, t.avgHumidity, t.avgWind][index]}  ${t.number(values.reduce((a, b) => a + b) / values.length)} $unit',
             ),
             SizedBox(
               height: 168,
               child: LineChart(
                 LineChartData(
+                  lineTouchData: LineTouchData(
+                    touchTooltipData: LineTouchTooltipData(
+                      fitInsideHorizontally: true,
+                      getTooltipColor: (_) => const Color(0xff0b2134),
+                      getTooltipItems: (spots) => [
+                        for (final spot in spots)
+                          LineTooltipItem(
+                            '${t.number(spot.y)} $unit',
+                            const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                   minY: values.reduce(math.min) - 1,
                   maxY: values.reduce(math.max) + 1,
                   gridData: const FlGridData(drawVerticalLine: false),
@@ -164,10 +178,14 @@ class _TrendsState extends State<_Trends> {
                     rightTitles: const AxisTitles(
                       sideTitles: SideTitles(showTitles: false),
                     ),
-                    leftTitles: const AxisTitles(
+                    leftTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 40,
+                        reservedSize: 45,
+                        getTitlesWidget: (value, meta) => Text(
+                          t.number(value, value == value.round() ? 0 : 1),
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
                       ),
                     ),
                     bottomTitles: AxisTitles(
@@ -181,9 +199,13 @@ class _TrendsState extends State<_Trends> {
                         getTitlesWidget: (x, meta) {
                           final slot = slots[x.toInt()];
                           return Text(
-                            DateFormat('dd/MM\nHH:mm').format(slot.dateTime),
+                            DateFormat(
+                              t.localeName == 'fr'
+                                  ? 'dd/MM\nHH:mm'
+                                  : 'MM/dd\nHH:mm',
+                            ).format(slot.dateTime),
                             textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.labelSmall,
+                            style: Theme.of(context).textTheme.labelMedium,
                           );
                         },
                       ),
@@ -203,6 +225,17 @@ class _TrendsState extends State<_Trends> {
                 ),
               ),
             ),
+            ChartValues(
+              rows: [
+                for (final (i, value) in values.indexed)
+                  (
+                    DateFormat.MMMEd(
+                      t.localeName,
+                    ).add_Hm().format(slots[i].dateTime),
+                    '${t.number(value)} $unit',
+                  ),
+              ],
+            ),
           ],
       ],
     );
@@ -220,17 +253,17 @@ class _Radar extends StatelessWidget {
     final axes = [
       (
         t.temperature,
-        '${units.convertTemp(day.temp).toStringAsFixed(1)}${units.tempUnit}',
+        '${t.number(units.convertTemp(day.temp))}${units.tempUnit}',
         (day.temp + 40) / 90,
       ),
-      (t.humidity, '${day.humidity}%', day.humidity / 100),
+      (t.humidity, t.percent(day.humidity), day.humidity / 100),
       (
         t.wind,
-        '${units.convertSpeed(day.wind).toStringAsFixed(1)} ${units.speedUnit}',
+        '${t.number(units.convertSpeed(day.wind))} ${units.speedUnit}',
         day.wind / 30,
       ),
       (t.pressure, '${day.pressure} hPa', (day.pressure - 900) / 200),
-      (t.clouds, '${day.cloudiness}%', day.cloudiness / 100),
+      (t.clouds, t.percent(day.cloudiness), day.cloudiness / 100),
     ];
     return Column(
       spacing: 12,
@@ -286,7 +319,8 @@ class _Radar extends StatelessWidget {
 
 class _Comparison extends StatelessWidget {
   final List<HourlyForecast> hours;
-  const _Comparison({required this.hours});
+  final String timeLabel;
+  const _Comparison({required this.hours, required this.timeLabel});
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
@@ -319,16 +353,18 @@ class _Comparison extends StatelessWidget {
                         : Icons.nightlight_outlined,
                   ),
                   Text(
-                    daytime ? '${t.day} · 06–18 UTC' : '${t.night} · 18–06 UTC',
+                    daytime
+                        ? '${t.day} · 06–18 · $timeLabel'
+                        : '${t.night} · 18–06 · $timeLabel',
                   ),
                   if (items.isEmpty)
                     Text(t.noDataAvailable)
                   else ...[
                     Text(
-                      '${t.avgTemp}  ${units.convertTemp(temp / items.length).toStringAsFixed(1)}${units.tempUnit}',
+                      '${t.avgTemp}  ${t.number(units.convertTemp(temp / items.length))}${units.tempUnit}',
                     ),
                     Text(
-                      '${t.avgHumidity}  ${(humidity / items.length).round()}%',
+                      '${t.avgHumidity}  ${t.percent(humidity / items.length)}',
                     ),
                     LinearProgressIndicator(
                       value: humidity / items.length / 100,

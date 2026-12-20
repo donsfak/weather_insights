@@ -1,3 +1,4 @@
+import '../l10n/weather_format.dart';
 import 'package:flutter/material.dart';
 import '../models/air_quality_model.dart';
 import 'dart:ui';
@@ -75,10 +76,7 @@ class AirQualityCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       _getHealthRecommendation(context, airQuality!.aqi),
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Colors.white70,
-                      ),
+                      style: const TextStyle(fontSize: 13, color: Colors.white),
                     ),
                   ),
                 ],
@@ -89,17 +87,17 @@ class AirQualityCard extends StatelessWidget {
                 children: [
                   _buildPollutant(
                     'PM2.5',
-                    airQuality!.pm2_5.toStringAsFixed(1),
+                    AppLocalizations.of(context)!.number(airQuality!.pm2_5),
                     'μg/m³',
                   ),
                   _buildPollutant(
                     'PM10',
-                    airQuality!.pm10.toStringAsFixed(1),
+                    AppLocalizations.of(context)!.number(airQuality!.pm10),
                     'μg/m³',
                   ),
                   _buildPollutant(
                     'O₃',
-                    airQuality!.o3.toStringAsFixed(1),
+                    AppLocalizations.of(context)!.number(airQuality!.o3),
                     'μg/m³',
                   ),
                 ],
@@ -114,7 +112,7 @@ class AirQualityCard extends StatelessWidget {
   Widget _buildPollutant(String name, String value, String unit) {
     return Column(
       children: [
-        Text(name, style: const TextStyle(fontSize: 12, color: Colors.white60)),
+        Text(name, style: const TextStyle(fontSize: 12, color: Colors.white)),
         const SizedBox(height: 4),
         Text(
           value,
@@ -124,10 +122,7 @@ class AirQualityCard extends StatelessWidget {
             color: Colors.white,
           ),
         ),
-        Text(
-          unit,
-          style: TextStyle(fontSize: 10, color: Colors.white.withOpacity(0.4)),
-        ),
+        Text(unit, style: TextStyle(fontSize: 13, color: Colors.white)),
       ],
     );
   }
@@ -162,7 +157,7 @@ class AirQualityCard extends StatelessWidget {
       case 5:
         return AppLocalizations.of(context)!.aqiVeryPoor;
       default:
-        return 'Unknown';
+        return AppLocalizations.of(context)!.unknown;
     }
   }
 
@@ -179,7 +174,7 @@ class AirQualityCard extends StatelessWidget {
       case 5:
         return AppLocalizations.of(context)!.aqiRecVeryPoor;
       default:
-        return 'Air quality data unavailable.';
+        return AppLocalizations.of(context)!.noDataAvailable;
     }
   }
 }

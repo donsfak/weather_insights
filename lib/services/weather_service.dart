@@ -1,3 +1,4 @@
+import '../models/current_conditions.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
@@ -82,11 +83,18 @@ class WeatherService {
         final data = json.decode(utf8.decode(response.bodyBytes));
 
         final coords = data['city']['coord'];
-        final uvIndex = await _fetchUVIndex(
-          lat ?? (coords['lat'] as num).toDouble(),
-          lon ?? (coords['lon'] as num).toDouble(),
+        final y = lat ?? (coords['lat'] as num).toDouble();
+        final x = lon ?? (coords['lon'] as num).toDouble();
+        final (uvIndex, current) = await (
+          _fetchUVIndex(y, x),
+          _fetchCurrent(y, x),
+        ).wait;
+        return WeatherModel.fromJson(
+          data,
+          uvIndexOverride: uvIndex,
+          current: current,
+          fetchedAt: DateTime.now().toUtc(),
         );
-        return WeatherModel.fromJson(data, uvIndexOverride: uvIndex);
       } else if (response.statusCode == 404) {
         return null; // City not found
       } else {
@@ -100,6 +108,23 @@ class WeatherService {
       if (e is WeatherException) rethrow;
       throw WeatherException('Unexpected error: $e');
     }
+  }
+
+  Future<CurrentConditions?> _fetchCurrent(double lat, double lon) async {
+    try {
+      final url = api.endpoint('current', {'lat': '$lat', 'lon': '$lon'});
+      final response = await client
+          .get(url)
+          .timeout(const Duration(seconds: 4));
+      if (response.statusCode == 200) {
+        return CurrentConditions.fromJson(
+          jsonDecode(utf8.decode(response.bodyBytes)),
+        );
+      }
+    } catch (error) {
+      debugPrint('Current conditions unavailable: ${error.runtimeType}');
+    }
+    return null;
   }
 
   Future<double> _fetchUVIndex(double lat, double lon) async {

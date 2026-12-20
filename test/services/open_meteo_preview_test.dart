@@ -14,7 +14,7 @@ void main() {
     expect(await OpenMeteoPreview(client).search('Unknown'), isNull);
   });
   test(
-    'Keyless forecast groups precipitation and preserves UTC and units',
+    'Keyless forecast groups precipitation and preserves local hours and units',
     () async {
       final client = MockClient((request) async {
         if (request.url.host == 'geocoding-api.open-meteo.com') {
@@ -24,9 +24,20 @@ void main() {
           );
         }
         expect(request.url.queryParameters['wind_speed_unit'], 'ms');
-        expect(request.url.queryParameters['timezone'], 'GMT');
+        expect(request.url.queryParameters['timezone'], 'auto');
         return http.Response(
           jsonEncode({
+            'utc_offset_seconds': 19800,
+            'current': {
+              'time': '2026-01-01T21:15',
+              'temperature_2m': 26.5,
+              'apparent_temperature': 29,
+              'pressure_msl': 1008.2,
+              'relative_humidity_2m': 90,
+              'is_day': 0,
+              'weather_code': 61,
+              'wind_speed_10m': 2.4,
+            },
             'hourly': {
               'time': [
                 '2026-01-01T21:00',
@@ -54,6 +65,10 @@ void main() {
       addTearDown(client.close);
       final weather = (await OpenMeteoPreview(client).search('Abidjan'))!;
       expect(weather.daily.length, 2);
+      expect(weather.current?.timestamp, DateTime.utc(2026, 1, 1, 15, 45));
+      expect(weather.current?.icon, '10n');
+      expect(weather.cityTime(weather.current!.timestamp).hour, 21);
+      expect(weather.hourly.first.dateTime.hour, 21);
       expect(weather.hourly.length, 2);
       expect(weather.hourly.first.precipitation, 3);
       expect(weather.hourly.first.pop, 0.5);

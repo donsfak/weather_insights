@@ -1,6 +1,18 @@
 # Weather Insights
 
-[Accueil](docs/accueil.png) · [Mobile](docs/mobile.png) · [Web](docs/web.png)
+Weather Insights est une application Flutter en français par défaut. Elle affiche les conditions actuelles, les prévisions et les probabilités de pluie à l’heure de la ville recherchée. Les graphiques proposent aussi une lecture chiffrée.
+
+## Aperçu sur Pixel 6
+
+| Accueil | Météo locale | Tendances |
+|:---:|:---:|:---:|
+| <a href="docs/accueil.png"><img src="docs/accueil.png" alt="Recherche par ville et lieux enregistrés" width="250"></a> | <a href="docs/mobile.png"><img src="docs/mobile.png" alt="Conditions actuelles à Abidjan, ressenti et plage de température sur 24 h" width="250"></a> | <a href="docs/graphiques.png"><img src="docs/graphiques.png" alt="Courbes des températures et probabilités de pluie" width="250"></a> |
+
+| Analyses | Profil météo | Paramètres |
+|:---:|:---:|:---:|
+| <a href="docs/analyses.png"><img src="docs/analyses.png" alt="Évolution des conditions météo par tranches de trois heures" width="250"></a> | <a href="docs/profil.png"><img src="docs/profil.png" alt="Diagramme radar et valeurs détaillées de cinq indicateurs" width="250"></a> | <a href="docs/parametres.png"><img src="docs/parametres.png" alt="Sélection des unités, de la langue et des notifications" width="250"></a> |
+
+Captures réalisées sur Android 15 avec les données de test [Open-Meteo](https://open-meteo.com/) et GeoNames pour Abidjan. Sélectionner une image pour l’agrandir.
 
 ## Tester dans Android Studio
 
@@ -9,7 +21,7 @@
 3. Dans **Tools → Device Manager**, démarrer **Weather_Insights_API_35** si nécessaire. Sélectionner cet appareil puis cliquer sur **Run ▶**.
 4. Rechercher **Abidjan** avec Internet ou choisir **Explorer la démo** pour les données simulées. Dans les paramètres, changer la langue, les unités ou retrouver une ville enregistrée.
 
-En mode Debug, quand WEATHER_API_URL est absente, les recherches par ville utilisent [Open-Meteo](https://open-meteo.com/) et GeoNames. Les prévisions UTC sont regroupées sur trois heures. Les recherches transmettent le nom de ville au service de géocodage et les coordonnées de la ville au fournisseur. Le mode de test sans clé est réservé aux [usages non commerciaux](https://open-meteo.com/en/terms). Données adaptées sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La qualité de l’air, les prévisions GPS et la couche de température nécessitent le serveur OpenWeather. Le mode démo reste disponible sans réseau.
+En mode Debug, quand WEATHER_API_URL est absente, les recherches par ville utilisent [Open-Meteo](https://open-meteo.com/) et GeoNames. La carte principale affiche les conditions actuelles et leur horodatage. Les prévisions sont regroupées par tranches de trois heures à l’heure de la ville. Le décalage UTC fourni au chargement reste fixe pour la période affichée. Les extrêmes couvrent les créneaux disponibles, parfois une partie de la journée. Les recherches transmettent le nom de ville au service de géocodage et les coordonnées de la ville au fournisseur. Le mode de test sans clé est réservé aux [usages non commerciaux](https://open-meteo.com/en/terms). Données adaptées sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La qualité de l’air, les prévisions GPS et la couche de température nécessitent le serveur OpenWeather. Le mode démo reste disponible sans réseau.
 
 Commandes équivalentes depuis la racine, avec Flutter 3.47.4 et Dart 3.13.3 utilisés localement. Le projet demande Dart 3.11.0 au minimum dans la série 3.x.
 
@@ -23,6 +35,8 @@ flutter run -d emulator-5554
 Adapter le dernier identifiant à la sortie de flutter devices. Pour l’intégration sur appareil, lancer `flutter test integration_test/mobile_test.dart -d emulator-5554`, puis relancer la configuration normale.
 
 ## Serveur OpenWeather
+
+Déployer le proxy avec la route `GET /v1/current?lat=…&lon=…` pour les conditions actuelles. Chaque actualisation hors cache consomme un appel OpenWeather supplémentaire. Si cette route est indisponible, l’application affiche la moyenne des créneaux prévus et l’heure de téléchargement des prévisions.
 
 Le client ne reçoit que l’origine publique WEATHER_API_URL. La clé reste côté serveur. Ne jamais passer un fichier contenant des secrets à Flutter. Remplacer toute clé précédemment distribuée dans une version cliente.
 

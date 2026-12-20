@@ -1,3 +1,5 @@
+import 'current_conditions.dart';
+
 class DailyForecast {
   final DateTime date;
   final double temp;
@@ -39,7 +41,9 @@ class DailyForecast {
 
   factory DailyForecast.fromJson(Map<String, dynamic> json) {
     return DailyForecast(
-      date: DateTime.fromMillisecondsSinceEpoch((json['dt'] as int) * 1000),
+      date: json['calendarDate'] == null
+          ? DateTime.fromMillisecondsSinceEpoch((json['dt'] as int) * 1000)
+          : DateTime.parse(json['calendarDate']),
       temp: (json['temp']['day'] as num).toDouble(),
       minTemp: (json['temp']['min'] as num).toDouble(),
       maxTemp: (json['temp']['max'] as num).toDouble(),
@@ -65,6 +69,7 @@ class DailyForecast {
 
   Map<String, dynamic> toJson() {
     return {
+      'calendarDate': date.toIso8601String(),
       'dt': date.millisecondsSinceEpoch ~/ 1000,
       'temp': {'day': temp, 'min': minTemp, 'max': maxTemp},
       'weather': [
@@ -86,14 +91,33 @@ class DailyForecast {
 }
 
 class WeatherModel {
+  final CurrentConditions? current;
+  final DateTime? fetchedAt;
+  final int? offsetSeconds;
+
+  // City wall times use UTC fields to prevent the handset's DST rules
+  // from moving forecast slots or changing the calendar day.
+  DateTime cityTime(DateTime instant) =>
+      instant.toUtc().add(Duration(seconds: offsetSeconds ?? 0));
+
   final String city;
   final List<DailyForecast> daily;
   final List<HourlyForecast> hourly;
+
+  List<HourlyForecast> get next24Hours {
+    if (hourly.isEmpty) return const [];
+    final end = hourly.first.dateTime.add(const Duration(hours: 24));
+    return hourly.takeWhile((slot) => slot.dateTime.isBefore(end)).toList();
+  }
+
   final List<WeatherAlert> alerts;
   final double lat;
   final double lon;
 
   WeatherModel({
+    this.current,
+    this.fetchedAt,
+    this.offsetSeconds,
     required this.city,
     required this.daily,
     required this.hourly,
@@ -105,11 +129,24 @@ class WeatherModel {
   factory WeatherModel.fromJson(
     Map<String, dynamic> json, {
     double? uvIndexOverride,
+    CurrentConditions? current,
+    DateTime? fetchedAt,
   }) {
+    final int? offset = json['city']['timezone'];
+    DateTime localSlot(dynamic entry) {
+      final utc = entry['dt'] != null
+          ? DateTime.fromMillisecondsSinceEpoch(
+              (entry['dt'] as int) * 1000,
+              isUtc: true,
+            )
+          : DateTime.parse('${entry["dt_txt"]}Z');
+      return utc.add(Duration(seconds: offset ?? 0));
+    }
+
     final List<dynamic> list = json['list'];
     final Map<String, List<dynamic>> grouped = {};
     for (var entry in list) {
-      final date = (entry['dt_txt'] as String).split(' ')[0];
+      final date = localSlot(entry).toIso8601String().substring(0, 10);
       grouped.putIfAbsent(date, () => []).add(entry);
     }
     final List<DailyForecast> daily = [];
@@ -172,7 +209,7 @@ class WeatherModel {
 
       // choose representative weather entry (noon or first)
       final rep = entries.firstWhere(
-        (e) => (e['dt_txt'] as String).contains('12:00:00'),
+        (e) => localSlot(e).hour >= 11 && localSlot(e).hour < 14,
         orElse: () => entries[0],
       );
       final weather = rep['weather'][0];
@@ -181,7 +218,7 @@ class WeatherModel {
 
       daily.add(
         DailyForecast(
-          date: DateTime.parse(date),
+          date: DateTime.parse('${date}T00:00:00Z'),
           temp: avgTemp,
           feelsLike: avgFeels,
           humidity: avgHumidity,
@@ -207,10 +244,7 @@ class WeatherModel {
     });
     // Build hourly list (flatten entries -> HourlyForecast)
     final List<HourlyForecast> hourly = list.map((e) {
-      final dtTxt = e['dt_txt'] as String?;
-      final dt = dtTxt != null
-          ? DateTime.parse(dtTxt)
-          : DateTime.fromMillisecondsSinceEpoch((e['dt'] as int) * 1000);
+      final dt = localSlot(e);
       final main = e['main'];
       final weather = (e['weather'] as List).isNotEmpty
           ? e['weather'][0]
@@ -240,6 +274,9 @@ class WeatherModel {
     }
 
     return WeatherModel(
+      current: current,
+      fetchedAt: fetchedAt,
+      offsetSeconds: offset,
       city: json['city']['name'],
       daily: daily,
       hourly: hourly,
@@ -251,6 +288,13 @@ class WeatherModel {
 
   factory WeatherModel.fromCacheJson(Map<String, dynamic> json) {
     return WeatherModel(
+      current: json['current'] == null
+          ? null
+          : CurrentConditions.fromJson(json['current']),
+      fetchedAt: json['fetchedAt'] == null
+          ? null
+          : DateTime.parse(json['fetchedAt']),
+      offsetSeconds: json['offsetSeconds'],
       city: json['city'],
       lat: (json['lat'] as num).toDouble(),
       lon: (json['lon'] as num).toDouble(),
@@ -269,6 +313,9 @@ class WeatherModel {
   Map<String, dynamic> toJson() {
     return {
       'city': city,
+      'current': current?.toJson(),
+      'offsetSeconds': offsetSeconds,
+      'fetchedAt': fetchedAt?.toUtc().toIso8601String(),
       'lat': lat,
       'lon': lon,
       'daily': daily.map((e) => e.toJson()).toList(),

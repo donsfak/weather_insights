@@ -14,18 +14,16 @@ class SettingsManager {
   final notificationPending = ValueNotifier(false);
   int _permissionCheck = 0;
   final ValueNotifier<List<String>> savedLocations = ValueNotifier([]);
-  final ValueNotifier<Locale> locale = ValueNotifier(const Locale('en'));
+  final ValueNotifier<Locale> locale = ValueNotifier(const Locale('fr'));
 
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
     isCelsius.value = _prefs.getBool('isCelsius') ?? true;
     await syncNotifications();
     savedLocations.value = _prefs.getStringList('savedLocations') ?? [];
-    final language =
-        WidgetsBinding.instance.platformDispatcher.locale.languageCode;
-    final langCode =
-        _prefs.getString('languageCode') ?? (language == 'fr' ? 'fr' : 'en');
-    locale.value = Locale(langCode);
+    locale.value = _prefs.getString('languageCode') == 'en'
+        ? const Locale('en')
+        : const Locale('fr');
   }
 
   Future<void> setLocale(Locale newLocale) async {

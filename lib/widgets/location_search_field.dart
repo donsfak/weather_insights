@@ -1,3 +1,4 @@
+import '../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../services/location_search_service.dart';
 import 'package:flutter/services.dart';
@@ -164,7 +165,7 @@ class _LocationSearchFieldState extends State<LocationSearchField> {
         fontWeight: FontWeight.w500,
       ),
       decoration: InputDecoration(
-        hintText: "Search city (e.g., Abidjan)",
+        hintText: AppLocalizations.of(context)!.searchCity,
         hintStyle: TextStyle(
           color: Colors.white.withOpacity(0.6),
           fontSize: 15,

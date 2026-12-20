@@ -47,6 +47,12 @@ void main() {
           if (uri.host == 'api.open-meteo.com') {
             return http.Response('{"daily":{"uv_index_max":[4]}}', 200);
           }
+          if (uri.path == '/v1/current') {
+            return http.Response(
+              '{"dt":1661871600,"main":{"temp":20.5,"feels_like":19,"pressure":1013,"humidity":72},"wind":{"speed":3.5},"weather":[{"icon":"02d","description":"few clouds"}]}',
+              200,
+            );
+          }
           return http.Response(mockResponse, 200);
         });
 
@@ -57,6 +63,11 @@ void main() {
         expect(result, isA<WeatherModel>());
         expect(result?.city, 'Zocca');
         expect(result?.daily, isNotEmpty);
+        expect(result?.current?.temp, 20.5);
+        final cached = await CacheService.getCachedWeather('London');
+        expect(cached?.current?.timestamp, result?.current?.timestamp);
+        expect(cached?.fetchedAt, result?.fetchedAt);
+        expect(cached?.offsetSeconds, 7200);
       });
 
       test('returns null when API call fails with 404', () async {
@@ -95,7 +106,9 @@ void main() {
       var calls = 0;
       when(mockClient.get(any)).thenAnswer((invocation) async {
         final url = invocation.positionalArguments.first as Uri;
-        if (url.host == 'api.open-meteo.com') return http.Response('', 503);
+        if (url.host != 'weather.example' || url.path != '/v1/forecast') {
+          return http.Response('', 503);
+        }
         return ++calls == 1 ? first.future : second.future;
       });
       final oldRequest = weatherService.fetchWeather('Zocca', refresh: true);
@@ -105,7 +118,9 @@ void main() {
       );
       final newRequest = other.fetchWeather('zocca', refresh: true);
       second.complete(http.Response(fixture.replaceAll('296.76', '27.0'), 200));
-      expect((await newRequest)!.hourly.first.temp, 27);
+      final forecast = await newRequest;
+      expect(forecast!.hourly.first.temp, 27);
+      expect(forecast.current, isNull);
       first.complete(http.Response(fixture, 200));
       expect((await oldRequest)!.hourly.first.temp, 296.76);
       await Hive.close();
@@ -126,7 +141,9 @@ void main() {
         var calls = 0;
         when(mockClient.get(any)).thenAnswer((invocation) async {
           final url = invocation.positionalArguments.first as Uri;
-          if (url.host == 'api.open-meteo.com') return http.Response('', 503);
+          if (url.host != 'weather.example' || url.path != '/v1/forecast') {
+            return http.Response('', 503);
+          }
           if (++calls == 1) return http.Response(fixture, 200);
           return pending.future;
         });

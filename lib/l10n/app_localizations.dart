@@ -485,7 +485,7 @@ abstract class AppLocalizations {
   /// No description provided for @aqiVeryPoor.
   ///
   /// In en, this message translates to:
-  /// **'Very Poor'**
+  /// **'Very poor'**
   String get aqiVeryPoor;
 
   /// No description provided for @aqiRecGood.
@@ -745,6 +745,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch theme'**
   String get toggleTheme;
+
+  /// No description provided for @overview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get overview;
+
+  /// No description provided for @hourly.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourly'**
+  String get hourly;
+
+  /// No description provided for @trendTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Trend'**
+  String get trendTab;
+
+  /// No description provided for @details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
+
+  /// No description provided for @conditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Conditions'**
+  String get conditions;
+
+  /// No description provided for @weatherLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get weatherLabel;
+
+  /// No description provided for @windPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind and pressure'**
+  String get windPressure;
+
+  /// No description provided for @windSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind speed'**
+  String get windSpeed;
+
+  /// No description provided for @direction.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get direction;
+
+  /// No description provided for @sunPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun path'**
+  String get sunPath;
+
+  /// No description provided for @sunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise'**
+  String get sunrise;
+
+  /// No description provided for @sunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get sunset;
+
+  /// No description provided for @unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get unknown;
+
+  /// No description provided for @pollen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pollen and allergies'**
+  String get pollen;
+
+  /// No description provided for @dominant.
+  ///
+  /// In en, this message translates to:
+  /// **'Dominant pollen'**
+  String get dominant;
+
+  /// No description provided for @pollenLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low pollen levels.'**
+  String get pollenLow;
+
+  /// No description provided for @pollenModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate pollen levels.'**
+  String get pollenModerate;
+
+  /// No description provided for @pollenHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High pollen levels.'**
+  String get pollenHigh;
+
+  /// No description provided for @pollenVeryHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Very high pollen levels.'**
+  String get pollenVeryHigh;
+
+  /// No description provided for @pollenExtreme.
+  ///
+  /// In en, this message translates to:
+  /// **'Extreme pollen levels.'**
+  String get pollenExtreme;
+
+  /// No description provided for @locating.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your location…'**
+  String get locating;
+
+  /// No description provided for @selectedCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected city'**
+  String get selectedCity;
+
+  /// No description provided for @gpsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services disabled'**
+  String get gpsOff;
+
+  /// No description provided for @gpsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access denied'**
+  String get gpsDenied;
+
+  /// No description provided for @gpsSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location access in settings.'**
+  String get gpsSettings;
+
+  /// No description provided for @gpsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Location unavailable'**
+  String get gpsError;
+
+  /// No description provided for @located.
+  ///
+  /// In en, this message translates to:
+  /// **'Location found'**
+  String get located;
+
+  /// No description provided for @recenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Recenter map'**
+  String get recenter;
+
+  /// No description provided for @zoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get zoomIn;
+
+  /// No description provided for @zoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get zoomOut;
+
+  /// No description provided for @playRadar.
+  ///
+  /// In en, this message translates to:
+  /// **'Play animation'**
+  String get playRadar;
+
+  /// No description provided for @pauseRadar.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause animation'**
+  String get pauseRadar;
+
+  /// No description provided for @radarUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Radar unavailable'**
+  String get radarUnavailable;
+
+  /// No description provided for @radarLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading radar…'**
+  String get radarLoading;
+
+  /// No description provided for @alertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather alerts'**
+  String get alertTitle;
+
+  /// No description provided for @alertDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Severe weather warnings and alerts'**
+  String get alertDesc;
+
+  /// No description provided for @dailySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily weather summary'**
+  String get dailySummary;
+
+  /// No description provided for @addFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this city'**
+  String get addFavorite;
+
+  /// No description provided for @removeFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this city'**
+  String get removeFavorite;
+
+  /// No description provided for @sourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get sourceLabel;
+
+  /// No description provided for @precipTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Chance of rain'**
+  String get precipTooltip;
+
+  /// No description provided for @partlyCloudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly cloudy'**
+  String get partlyCloudy;
+
+  /// No description provided for @dateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get dateLabel;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get tomorrow;
+
+  /// No description provided for @localTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Local time'**
+  String get localTime;
+
+  /// No description provided for @updated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get updated;
+
+  /// No description provided for @currentWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get currentWeather;
+
+  /// No description provided for @lastReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reading'**
+  String get lastReading;
+
+  /// No description provided for @forecastRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast range'**
+  String get forecastRange;
+
+  /// No description provided for @peakRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak chance'**
+  String get peakRain;
+
+  /// No description provided for @chartValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Show values'**
+  String get chartValues;
 }
 
 class _AppLocalizationsDelegate

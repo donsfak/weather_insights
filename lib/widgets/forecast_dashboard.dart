@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:async';
+import '../l10n/weather_format.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
@@ -16,21 +19,7 @@ import 'uv_index_card.dart';
 String _temp(double value) =>
     '${SettingsManager().convertTemp(value).round()}°';
 
-(IconData, String) _condition(String code, AppLocalizations t) =>
-    switch (code.replaceAll(RegExp(r'[dn]$'), '')) {
-      '01' => (
-        code.endsWith('n') ? Icons.nightlight_round : Icons.wb_sunny_outlined,
-        t.clearSky,
-      ),
-      '02' || '03' || '04' => (Icons.cloud_outlined, t.cloudy),
-      '09' || '10' => (Icons.water_drop_outlined, t.rainy),
-      '11' => (Icons.thunderstorm_outlined, t.stormy),
-      '13' => (Icons.ac_unit, t.snowy),
-      '50' => (Icons.foggy, t.foggy),
-      _ => (Icons.cloud_queue, t.noDataAvailable),
-    };
-
-class ForecastDashboard extends StatelessWidget {
+class ForecastDashboard extends StatefulWidget {
   final WeatherModel data;
   final AirQualityModel? quality;
   final bool demo;
@@ -45,20 +34,75 @@ class ForecastDashboard extends StatelessWidget {
     required this.onRefresh,
   });
   @override
+  State<ForecastDashboard> createState() => _ForecastDashboardState();
+}
+
+class _ForecastDashboardState extends State<ForecastDashboard> {
+  Timer? _tick;
+  @override
+  void initState() {
+    super.initState();
+    _scheduleMinute();
+  }
+
+  void _scheduleMinute() {
+    final now = DateTime.now();
+    _tick = Timer(
+      Duration(milliseconds: 60000 - now.second * 1000 - now.millisecond),
+      () {
+        setState(() {});
+        _scheduleMinute();
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final ForecastDashboard(:data, :demo, :quality, :onRefresh, :onDismiss) =
+        widget;
+    final now = DateTime.now().toUtc();
+    final local = data.cityTime(now);
+    final current = data.current;
+    final stamp = current?.timestamp ?? data.fetchedAt;
+    final localStamp = stamp == null ? null : data.cityTime(stamp);
+    final stale =
+        current != null &&
+        now.difference(current.timestamp) >= const Duration(hours: 1);
+
     final t = AppLocalizations.of(context)!;
     final day = data.daily.first;
     final settings = SettingsManager();
     final saved = settings.savedLocations.value.contains(data.city);
-    final (icon, description) = _condition(day.icon, t);
+    final code = current?.icon ?? day.icon;
+    final (icon, description) = weatherCondition(code, t);
+    final timeLabel = data.offsetSeconds == null ? 'UTC' : t.localTime;
+    final time = DateFormat.Hm(t.localeName);
+    final date = DateFormat.MMMEd(t.localeName);
+    final slots = data.next24Hours;
+    final temperatures = slots.map((slot) => slot.temp);
+    final low = slots.isEmpty ? day.minTemp : temperatures.reduce(math.min);
+    final high = slots.isEmpty ? day.maxTemp : temperatures.reduce(math.max);
+    final period = slots.isEmpty
+        ? date.format(day.date)
+        : '${slots.length * 3} h';
+    final sameDay = DateUtils.isSameDay(day.date, local);
+    final rangeDate = sameDay ? '' : ' · ${date.format(day.date)}';
     final locale = Localizations.localeOf(context).languageCode;
     final primary = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
       children: [
         SkyScene(
+          weatherCode: code,
+          localHour: local.hour,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 20, 16, 90),
+            padding: const EdgeInsets.fromLTRB(20, 14, 14, 70),
             child: DefaultTextStyle.merge(
               style: const TextStyle(color: Colors.white, fontSize: 15),
               child: IconTheme(
@@ -81,7 +125,7 @@ class ForecastDashboard extends StatelessWidget {
                         if (!demo) ...[
                           IconButton(
                             color: Colors.white,
-                            tooltip: t.savedLocations,
+                            tooltip: saved ? t.removeFavorite : t.addFavorite,
                             onPressed: () => saved
                                 ? settings.removeLocation(data.city)
                                 : settings.addLocation(data.city),
@@ -100,12 +144,26 @@ class ForecastDashboard extends StatelessWidget {
                         ],
                       ],
                     ),
-                    Text(DateFormat.MMMEd(locale).format(day.date)),
-                    Text(t.avgTemp),
                     Text(
-                      '${settings.convertTemp(day.temp).round()}${settings.tempUnit}',
+                      '${date.format(local)} · ${time.format(local)}',
                       style: const TextStyle(
-                        fontSize: 60,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
+                      ),
+                    ),
+                    Text(timeLabel, style: const TextStyle(fontSize: 14)),
+                    const SizedBox(height: 4),
+                    Text(
+                      current == null
+                          ? '${t.avgTemp}$rangeDate'
+                          : stale
+                          ? t.lastReading
+                          : t.currentWeather,
+                    ),
+                    Text(
+                      '${settings.convertTemp(current?.temp ?? day.temp).round()}${settings.tempUnit}',
+                      style: const TextStyle(
+                        fontSize: 64,
                         height: 1.1,
                         fontWeight: FontWeight.w600,
                         letterSpacing: -3,
@@ -115,7 +173,32 @@ class ForecastDashboard extends StatelessWidget {
                       spacing: 8,
                       children: [Icon(icon, size: 20), Text(description)],
                     ),
-                    Text('${t.feelsLike} ${_temp(day.feelsLike)}'),
+                    Wrap(
+                      spacing: 14,
+                      runSpacing: 5,
+                      children: [
+                        Text(
+                          '${t.feelsLike} ${_temp(current?.feelsLike ?? day.feelsLike)}',
+                        ),
+                        Semantics(
+                          label:
+                              '${t.forecastRange} $period, Min ${_temp(low)}, Max ${_temp(high)}',
+                          excludeSemantics: true,
+                          child: Text(
+                            '$period  ·  ↓ ${_temp(low)}   ↑ ${_temp(high)}',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (localStamp != null)
+                      Text(
+                        '${t.updated} · ${DateUtils.isSameDay(localStamp, local) ? "" : "${date.format(localStamp)} · "}${time.format(localStamp)}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -130,11 +213,19 @@ class ForecastDashboard extends StatelessWidget {
             for (final (label, value, icon) in [
               (
                 t.wind,
-                '${settings.convertSpeed(day.wind).toStringAsFixed(1)} ${settings.speedUnit}',
+                '${t.number(settings.convertSpeed(current?.wind ?? day.wind))} ${settings.speedUnit}',
                 Icons.air,
               ),
-              (t.humidity, '${day.humidity}%', Icons.water_drop_outlined),
-              (t.pressure, '${day.pressure} hPa', Icons.speed),
+              (
+                t.humidity,
+                t.percent(current?.humidity ?? day.humidity),
+                Icons.water_drop_outlined,
+              ),
+              (
+                t.pressure,
+                '${current?.pressure ?? day.pressure} hPa',
+                Icons.speed,
+              ),
             ])
               Column(
                 spacing: 4,
@@ -149,7 +240,8 @@ class ForecastDashboard extends StatelessWidget {
               ),
           ],
         ),
-        if (data.hourly.isNotEmpty) _HourlyStrip(hours: data.hourly),
+        if (data.hourly.isNotEmpty)
+          _HourlyStrip(hours: data.hourly, timeLabel: timeLabel),
         _Panel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,8 +259,8 @@ class ForecastDashboard extends StatelessWidget {
                         child: Text(DateFormat.MMMEd(locale).format(d.date)),
                       ),
                       Icon(
-                        _condition(d.icon, t).$1,
-                        semanticLabel: _condition(d.icon, t).$2,
+                        weatherCondition(d.icon, t).$1,
+                        semanticLabel: weatherCondition(d.icon, t).$2,
                       ),
                       const SizedBox(width: 16),
                       Text(
@@ -210,12 +302,12 @@ class ForecastDashboard extends StatelessWidget {
           children: [
             if (data.daily.length > 1) ForecastChart(dailyForecast: data.daily),
             if (data.hourly.isNotEmpty)
-              HourlyPrecipitationGraph(hourlyData: data.hourly),
+              HourlyPrecipitationGraph(next24Hours: slots),
             ClothingRecommendationCard(
-              temperature: day.temp,
-              condition: day.condition,
-              wind: day.wind,
-              humidity: day.humidity,
+              temperature: current?.temp ?? day.temp,
+              condition: current?.condition ?? day.condition,
+              wind: current?.wind ?? day.wind,
+              humidity: current?.humidity ?? day.humidity,
             ),
             if (quality != null) AirQualityCard(airQuality: quality),
             if (day.uvi > 0) UVIndexCard(uvIndex: day.uvi),
@@ -272,7 +364,8 @@ class _Panel extends StatelessWidget {
 
 class _HourlyStrip extends StatelessWidget {
   final List<HourlyForecast> hours;
-  const _HourlyStrip({required this.hours});
+  final String timeLabel;
+  const _HourlyStrip({required this.hours, required this.timeLabel});
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
@@ -282,7 +375,7 @@ class _HourlyStrip extends StatelessWidget {
         spacing: 14,
         children: [
           Text(
-            '${t.hourlyForecast} · UTC',
+            '${t.hourlyForecast} · $timeLabel',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           SingleChildScrollView(
@@ -297,8 +390,8 @@ class _HourlyStrip extends StatelessWidget {
                       children: [
                         Text(DateFormat.Hm().format(hour.dateTime)),
                         Icon(
-                          _condition(hour.icon, t).$1,
-                          semanticLabel: _condition(hour.icon, t).$2,
+                          weatherCondition(hour.icon, t).$1,
+                          semanticLabel: weatherCondition(hour.icon, t).$2,
                           color: Theme.of(context).colorScheme.primary,
                         ),
                         Text(
@@ -308,7 +401,7 @@ class _HourlyStrip extends StatelessWidget {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        Text('${(hour.pop * 100).round()}%'),
+                        Text(t.percent(hour.pop * 100)),
                       ],
                     ),
                   ),

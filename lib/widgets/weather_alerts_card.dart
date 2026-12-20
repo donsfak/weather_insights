@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+import '../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../models/weather_model.dart';
 import '../widgets/glass_container.dart';
@@ -12,11 +14,13 @@ class WeatherAlertsCard extends StatelessWidget {
     if (alerts.isEmpty) return const SizedBox.shrink();
 
     return Column(
-      children: alerts.map((alert) => _buildAlertCard(alert)).toList(),
+      children: alerts.map((alert) => _buildAlertCard(context, alert)).toList(),
     );
   }
 
-  Widget _buildAlertCard(WeatherAlert alert) {
+  Widget _buildAlertCard(BuildContext context, WeatherAlert alert) {
+    final t = AppLocalizations.of(context)!;
+    final date = DateFormat.Md(t.localeName).add_Hm();
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: GlassContainer(
@@ -60,7 +64,7 @@ class WeatherAlertsCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  '${_formatTime(alert.start)} - ${_formatTime(alert.end)}',
+                  '${date.format(alert.start)} - ${date.format(alert.end)}',
                   style: TextStyle(
                     color: Colors.white.withOpacity(0.7),
                     fontSize: 12,
@@ -70,7 +74,7 @@ class WeatherAlertsCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Source: ${alert.sender}',
+              '${t.sourceLabel} · ${alert.sender}',
               style: TextStyle(
                 color: Colors.white.withOpacity(0.6),
                 fontSize: 11,
@@ -110,9 +114,5 @@ class WeatherAlertsCard extends StatelessWidget {
       return Icons.cloud;
     }
     return Icons.warning;
-  }
-
-  String _formatTime(DateTime time) {
-    return '${time.month}/${time.day} ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
   }
 }

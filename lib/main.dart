@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -90,7 +91,7 @@ class _MyAppState extends State<MyApp> {
       builder: (context, locale, child) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          title: 'Weather Insights App',
+          title: 'Weather Insights',
           themeMode: _themeMode,
           locale: locale,
           localizationsDelegates: const [
@@ -99,10 +100,7 @@ class _MyAppState extends State<MyApp> {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          supportedLocales: const [
-            Locale('en'), // English
-            Locale('fr'), // French
-          ],
+          supportedLocales: const [Locale('fr'), Locale('en')],
           theme: appTheme(Brightness.light),
           darkTheme: appTheme(Brightness.dark),
           home: HomeScreen(onToggleTheme: _toggleTheme),
@@ -122,7 +120,10 @@ ThemeData appTheme(Brightness brightness) {
     scaffoldBackgroundColor: brightness == Brightness.light
         ? const Color(0xfff2f6f6)
         : const Color(0xff0c1923),
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
+      systemOverlayStyle: brightness == Brightness.light
+          ? SystemUiOverlayStyle.dark
+          : SystemUiOverlayStyle.light,
       backgroundColor: Colors.transparent,
       scrolledUnderElevation: 0,
     ),

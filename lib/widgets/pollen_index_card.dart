@@ -1,3 +1,4 @@
+import '../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../widgets/glass_container.dart';
 
@@ -13,6 +14,7 @@ class PollenIndexCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     return GlassContainer(
       padding: const EdgeInsets.all(20),
       borderRadius: BorderRadius.circular(20),
@@ -34,8 +36,8 @@ class PollenIndexCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Pollen & Allergy',
+                    Text(
+                      t.pollen,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -44,7 +46,7 @@ class PollenIndexCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      _getPollenLevel(),
+                      _getPollenLevel(t),
                       style: TextStyle(
                         fontSize: 14,
                         color: _getPollenColor(),
@@ -91,7 +93,7 @@ class PollenIndexCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Dominant: $dominantPollen',
+                    '${t.dominant} · $dominantPollen',
                     style: TextStyle(
                       color: Colors.white.withOpacity(0.9),
                       fontSize: 14,
@@ -103,7 +105,7 @@ class PollenIndexCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            _getRecommendation(),
+            _getRecommendation(t),
             style: TextStyle(
               color: Colors.white.withOpacity(0.7),
               fontSize: 13,
@@ -114,20 +116,20 @@ class PollenIndexCard extends StatelessWidget {
     );
   }
 
-  String _getPollenLevel() {
+  String _getPollenLevel(AppLocalizations t) {
     switch (pollenIndex) {
       case 1:
-        return 'Low';
+        return t.uvLow;
       case 2:
-        return 'Moderate';
+        return t.uvModerate;
       case 3:
-        return 'High';
+        return t.uvHigh;
       case 4:
-        return 'Very High';
+        return t.uvVeryHigh;
       case 5:
-        return 'Extreme';
+        return t.uvExtreme;
       default:
-        return 'Unknown';
+        return t.unknown;
     }
   }
 
@@ -148,20 +150,20 @@ class PollenIndexCard extends StatelessWidget {
     }
   }
 
-  String _getRecommendation() {
+  String _getRecommendation(AppLocalizations t) {
     switch (pollenIndex) {
       case 1:
-        return 'Great day to be outdoors! Pollen levels are low.';
+        return t.pollenLow;
       case 2:
-        return 'Moderate pollen levels. Most people won\'t be affected.';
+        return t.pollenModerate;
       case 3:
-        return 'High pollen count. Consider taking allergy medication if sensitive.';
+        return t.pollenHigh;
       case 4:
-        return 'Very high pollen. Limit outdoor activities if you have allergies.';
+        return t.pollenVeryHigh;
       case 5:
-        return 'Extreme pollen levels! Stay indoors if possible. Take precautions.';
+        return t.pollenExtreme;
       default:
-        return 'Pollen data unavailable.';
+        return t.noDataAvailable;
     }
   }
 }

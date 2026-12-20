@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import '../l10n/app_localizations.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../models/weather_model.dart';
@@ -8,17 +9,13 @@ class WeatherChart extends StatelessWidget {
   final List<double> temps;
   final List<HourlyForecast>? hourlyData;
 
-  const WeatherChart({
-    super.key,
-    required this.temps,
-    this.hourlyData,
-  });
+  const WeatherChart({super.key, required this.temps, this.hourlyData});
 
   @override
   Widget build(BuildContext context) {
     // Safety: if temps is empty, show placeholder
     if (temps.isEmpty) {
-      return const Center(child: Text('No data available'));
+      return Center(child: Text(AppLocalizations.of(context)!.noDataAvailable));
     }
 
     final minY = temps.reduce((a, b) => a < b ? a : b) - 2;
@@ -28,12 +25,9 @@ class WeatherChart extends StatelessWidget {
       padding: const EdgeInsets.all(16.0),
       child: Column(
         children: [
-          const Text(
-            'Temperature Trend',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+          Text(
+            AppLocalizations.of(context)!.trend,
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 20),
           // Use Flexible so chart fits inside column with other widgets
@@ -41,8 +35,12 @@ class WeatherChart extends StatelessWidget {
             child: LineChart(
               LineChartData(
                 titlesData: FlTitlesData(
-                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  topTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  rightTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
@@ -51,14 +49,23 @@ class WeatherChart extends StatelessWidget {
                         final int index = value.toInt();
                         if (hourlyData != null && hourlyData!.isNotEmpty) {
                           // clamp index to valid range
-                          final clamped = index.clamp(0, hourlyData!.length - 1);
+                          final clamped = index.clamp(
+                            0,
+                            hourlyData!.length - 1,
+                          );
                           final hour = hourlyData![clamped];
                           // Use dateTime.hour; if your model uses another property, replace it
                           final hourLabel = '${hour.dateTime.hour}:00';
-                          return Text(hourLabel, style: const TextStyle(fontSize: 10));
+                          return Text(
+                            hourLabel,
+                            style: const TextStyle(fontSize: 10),
+                          );
                         }
                         // fallback: show index
-                        return Text(index.toString(), style: const TextStyle(fontSize: 10));
+                        return Text(
+                          index.toString(),
+                          style: const TextStyle(fontSize: 10),
+                        );
                       },
                     ),
                   ),
@@ -67,7 +74,10 @@ class WeatherChart extends StatelessWidget {
                       showTitles: true,
                       reservedSize: 35,
                       getTitlesWidget: (value, meta) {
-                        return Text('${value.toInt()}°', style: const TextStyle(fontSize: 10));
+                        return Text(
+                          '${value.toInt()}°',
+                          style: const TextStyle(fontSize: 10),
+                        );
                       },
                     ),
                   ),
@@ -94,7 +104,8 @@ class WeatherChart extends StatelessWidget {
                 lineBarsData: [
                   LineChartBarData(
                     spots: [
-                      for (int i = 0; i < temps.length; i++) FlSpot(i.toDouble(), temps[i]),
+                      for (int i = 0; i < temps.length; i++)
+                        FlSpot(i.toDouble(), temps[i]),
                     ],
                     isCurved: true,
                     color: Colors.blue,

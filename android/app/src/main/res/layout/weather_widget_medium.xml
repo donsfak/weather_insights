@@ -14,7 +14,7 @@
         android:textSize="16sp"
         android:textColor="#FFFFFF"
         android:textStyle="bold"
-        android:text="Loading..." />
+        android:text="Weather Insights" />
 
     <!-- Current Weather -->
     <LinearLayout
@@ -53,7 +53,7 @@
                 android:layout_height="wrap_content"
                 android:textSize="12sp"
                 android:textColor="#999999"
-                android:text="Feels like: --°" />
+                android:text="--°" />
         </LinearLayout>
     </LinearLayout>
 
@@ -79,7 +79,7 @@
                 android:layout_height="wrap_content"
                 android:textSize="12sp"
                 android:textColor="#CCCCCC"
-                android:text="Today" />
+                android:text="—" />
 
             <TextView
                 android:id="@+id/day0_temp"
@@ -105,7 +105,7 @@
                 android:layout_height="wrap_content"
                 android:textSize="12sp"
                 android:textColor="#CCCCCC"
-                android:text="Tomorrow" />
+                android:text="—" />
 
             <TextView
                 android:id="@+id/day1_temp"

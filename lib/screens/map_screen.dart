@@ -1,3 +1,6 @@
+import '../l10n/weather_format.dart';
+import '../services/precipitation_service.dart';
+import '../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -27,11 +30,29 @@ class _MapScreenState extends State<MapScreen> {
   LatLng? _userLocation;
   WeatherModel? _weather;
   final WeatherService _weatherService = WeatherService();
-  String _locationStatus = 'Searching for location...';
+  String Function(AppLocalizations) _locationStatus = (t) => t.locating;
   bool _isLocationLoading = true;
 
   // Forecasting
-  double _currentForecastHour = 0;
+  final _radar = PrecipitationService();
+  List<PrecipitationFrame>? _frames;
+  int _index = 0;
+  Future<void> _loadRadar() async {
+    List<PrecipitationFrame> frames;
+    try {
+      frames = await _radar.fetchFrames().timeout(const Duration(seconds: 12));
+    } catch (_) {
+      frames = [];
+    }
+    if (!mounted) return;
+    setState(() {
+      _frames = frames;
+      final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      final last = frames.lastIndexWhere((frame) => frame.timestamp <= now);
+      _index = last < 0 ? 0 : last;
+    });
+  }
+
   bool _isPlaying = false;
   Timer? _animationTimer;
 
@@ -42,10 +63,11 @@ class _MapScreenState extends State<MapScreen> {
   @override
   void initState() {
     super.initState();
+    _loadRadar();
     if (widget.initialLocation != null) {
       _center = widget.initialLocation!;
       _userLocation = widget.initialLocation; // Treat as user loc for now
-      _locationStatus = 'Showing selected city';
+      _locationStatus = (t) => t.selectedCity;
       _isLocationLoading = false;
       _fetchWeatherForLocation(_center);
     } else {
@@ -62,7 +84,7 @@ class _MapScreenState extends State<MapScreen> {
       if (!serviceEnabled) {
         if (!mounted) return;
         setState(() {
-          _locationStatus = 'Location services disabled';
+          _locationStatus = (t) => t.gpsOff;
           _isLocationLoading = false;
         });
         debugPrint('[MAP] Location services are disabled');
@@ -75,7 +97,7 @@ class _MapScreenState extends State<MapScreen> {
         if (permission == LocationPermission.denied) {
           if (!mounted) return;
           setState(() {
-            _locationStatus = 'Location permission denied';
+            _locationStatus = (t) => t.gpsDenied;
             _isLocationLoading = false;
           });
           debugPrint('[MAP] Location permission denied');
@@ -86,7 +108,7 @@ class _MapScreenState extends State<MapScreen> {
       if (permission == LocationPermission.deniedForever) {
         if (!mounted) return;
         setState(() {
-          _locationStatus = 'Location permission denied forever';
+          _locationStatus = (t) => t.gpsSettings;
           _isLocationLoading = false;
         });
         debugPrint('[MAP] Location permission denied forever');
@@ -97,7 +119,7 @@ class _MapScreenState extends State<MapScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _locationStatus = 'Error: $e';
+        _locationStatus = (t) => t.gpsError;
         _isLocationLoading = false;
       });
       debugPrint('[MAP] Permission error: $e');
@@ -107,6 +129,7 @@ class _MapScreenState extends State<MapScreen> {
   @override
   void dispose() {
     _animationTimer?.cancel();
+    _radar.client.close();
     _weatherService.client.close();
     _mapController.dispose();
     super.dispose();
@@ -127,8 +150,7 @@ class _MapScreenState extends State<MapScreen> {
       setState(() {
         _userLocation = LatLng(position.latitude, position.longitude);
         _center = _userLocation!;
-        _locationStatus =
-            'Location found: ${position.latitude.toStringAsFixed(4)}, ${position.longitude.toStringAsFixed(4)}';
+        _locationStatus = (t) => t.located;
         _isLocationLoading = false;
       });
 
@@ -143,7 +165,7 @@ class _MapScreenState extends State<MapScreen> {
       debugPrint('[MAP] Error getting location: $e');
       if (!mounted) return;
       setState(() {
-        _locationStatus = 'Could not get location: $e';
+        _locationStatus = (t) => t.gpsError;
         _isLocationLoading = false;
         // Use default location (Abidjan)
         _center = const LatLng(5.4164, -4.0083);
@@ -170,6 +192,8 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final frames = _frames;
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
@@ -195,23 +219,19 @@ class _MapScreenState extends State<MapScreen> {
                 userAgentPackageName: 'app.weatherinsights.mobile',
                 tileProvider: NetworkTileProvider(),
               ),
-              // Apple Weather-style Precipitation Overlay
-              if (_currentLayer == 'precipitation')
-                AnimatedPrecipitationLayer(
-                  isPlaying: _isPlaying,
-                  currentHour: _currentForecastHour,
+              if (_currentLayer != 'temp_new' &&
+                  frames != null &&
+                  frames.isNotEmpty)
+                PrecipitationOverlay(
+                  frames: frames,
+                  currentFrameIndex: _currentLayer == 'radar'
+                      ? frames.length - 1
+                      : _index,
                 ),
               // Temperature layer (fallback)
               if (_currentLayer == 'temp_new')
                 TileLayer(
                   urlTemplate: _api.tiles,
-                  userAgentPackageName: 'app.weatherinsights.mobile',
-                ),
-              // Radar Layer (RainViewer)
-              if (_currentLayer == 'radar')
-                TileLayer(
-                  urlTemplate:
-                      'https://tile.rainviewer.com/img/radar_nowcast_10m/256/{z}/{x}/{y}/2/1_1.png',
                   userAgentPackageName: 'app.weatherinsights.mobile',
                 ),
               // User location marker
@@ -255,6 +275,8 @@ class _MapScreenState extends State<MapScreen> {
                   icon: Icons.layers,
                   onPressed: () {
                     setState(() {
+                      _animationTimer?.cancel();
+                      _isPlaying = false;
                       if (_currentLayer == 'precipitation') {
                         _currentLayer = !_api.available ? 'radar' : 'temp_new';
                       } else if (_currentLayer == 'temp_new') {
@@ -264,15 +286,15 @@ class _MapScreenState extends State<MapScreen> {
                       }
                     });
 
-                    String layerName = 'PRECIPITATION';
+                    String layerName = t.precipitation;
                     if (_currentLayer == 'temp_new') {
-                      layerName = 'TEMPERATURE';
+                      layerName = t.temperature;
                     } else if (_currentLayer == 'radar') {
-                      layerName = 'RADAR (RainViewer)';
+                      layerName = '${t.radar} · RainViewer';
                     }
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Layer: $layerName'),
+                        content: Text(layerName),
                         duration: const Duration(milliseconds: 1000),
                         backgroundColor: Colors.black87,
                         behavior: SnackBarBehavior.floating,
@@ -338,81 +360,72 @@ class _MapScreenState extends State<MapScreen> {
               right: 16,
               child: const PrecipitationLegend(),
             ),
-          // Timeline Control (bottom)
           Positioned(
-            bottom: 32,
+            bottom: MediaQuery.paddingOf(context).bottom + 12,
             left: 16,
             right: 16,
-            child: MapTimelineControl(
-              currentHour: _currentForecastHour,
-              isPlaying: _isPlaying,
-              onChanged: (value) {
-                setState(() {
-                  _currentForecastHour = value;
-                  if (_isPlaying) {
-                    _isPlaying = false;
-                    _animationTimer?.cancel();
-                  }
-                });
-              },
-              onPlayPause: _togglePlay,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6,
+              children: [
+                if (_isLocationLoading || _userLocation == null)
+                  _caption(_locationStatus(t)),
+                if (_currentLayer != 'temp_new' &&
+                    (frames == null || frames.isEmpty))
+                  _caption(
+                    frames == null ? t.radarLoading : t.radarUnavailable,
+                  ),
+                if (_currentLayer == 'precipitation' &&
+                    frames != null &&
+                    frames.isNotEmpty)
+                  MapTimelineControl(
+                    frames: frames,
+                    index: _index,
+                    isPlaying: _isPlaying,
+                    onChanged: (value) {
+                      _animationTimer?.cancel();
+                      setState(() {
+                        _index = value;
+                        _isPlaying = false;
+                      });
+                    },
+                    onPlayPause: _togglePlay,
+                  ),
+                _caption('© OpenStreetMap · CARTO · RainViewer'),
+              ],
             ),
           ),
-
-          // Location status debug overlay (bottom right)
-          if (_isLocationLoading || _userLocation == null)
-            Positioned(
-              bottom: 32,
-              right: 16,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.5),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.3),
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (_isLocationLoading)
-                          const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          ),
-                        if (_isLocationLoading) const SizedBox(width: 8),
-                        Text(
-                          _locationStatus,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );
   }
 
+  Widget _caption(String message) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: Colors.black87,
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: Colors.white, fontSize: 12),
+      ),
+    ),
+  );
+
   Widget _buildGlassButton({required IconData icon, VoidCallback? onPressed}) {
+    final t = AppLocalizations.of(context)!;
+    final tooltip = icon == Icons.layers
+        ? t.layers
+        : icon == Icons.add
+        ? t.zoomIn
+        : icon == Icons.remove
+        ? t.zoomOut
+        : icon == Icons.my_location
+        ? t.recenter
+        : MaterialLocalizations.of(context).closeButtonTooltip;
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: BackdropFilter(
@@ -429,6 +442,7 @@ class _MapScreenState extends State<MapScreen> {
             ),
           ),
           child: IconButton(
+            tooltip: tooltip,
             icon: Icon(icon, color: Colors.white),
             onPressed: onPressed,
           ),
@@ -438,7 +452,9 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   Widget _buildWeatherCard(bool isDarkMode) {
-    final temp = SettingsManager().convertTemp(_weather!.daily.first.temp);
+    final temp = SettingsManager().convertTemp(
+      _weather!.current?.temp ?? _weather!.daily.first.temp,
+    );
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
@@ -466,7 +482,14 @@ class _MapScreenState extends State<MapScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.cloud, color: Colors.white, size: 32),
+              Icon(
+                weatherCondition(
+                  _weather!.current?.icon ?? _weather!.daily.first.icon,
+                  AppLocalizations.of(context)!,
+                ).$1,
+                color: Colors.white,
+                size: 28,
+              ),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
@@ -530,22 +553,11 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   void _startAnimation() {
-    const fps = 30;
-    const durationSeconds = 10; // 12 hours in 10 seconds
-    const totalFrames = fps * durationSeconds;
-    const hourPerFrame = 12.0 / totalFrames;
-
     _animationTimer?.cancel();
-    _animationTimer = Timer.periodic(
-      const Duration(milliseconds: 1000 ~/ fps),
-      (timer) {
-        setState(() {
-          _currentForecastHour += hourPerFrame;
-          if (_currentForecastHour >= 12) {
-            _currentForecastHour = 0;
-          }
-        });
-      },
-    );
+    _animationTimer = Timer.periodic(const Duration(milliseconds: 900), (_) {
+      if (mounted && _frames != null && _frames!.isNotEmpty) {
+        setState(() => _index = (_index + 1) % _frames!.length);
+      }
+    });
   }
 }

@@ -60,7 +60,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get map => 'Carte';
 
   @override
-  String get layers => 'Calques';
+  String get layers => 'Couches de la carte';
 
   @override
   String get precipitation => 'Précipitations';
@@ -69,7 +69,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get temperature => 'Température';
 
   @override
-  String get weatherInsights => 'Météo Insights';
+  String get weatherInsights => 'Weather Insights';
 
   @override
   String get whatToWear => 'Comment s’habiller';
@@ -81,7 +81,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hat => 'Chapeau';
 
   @override
-  String get airQuality => 'Qualité de l\'Air';
+  String get airQuality => 'Qualité de l’air';
 
   @override
   String get good => 'Bon';
@@ -97,13 +97,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get radar => 'Radar';
 
   @override
-  String get hourlyForecast => 'Prévisions horaires';
+  String get hourlyForecast => 'Prévisions par tranche de 3 h';
 
   @override
   String get sevenDays => '7 jours';
 
   @override
-  String get overcastClouds => 'Nuages Couverts';
+  String get overcastClouds => 'Ciel couvert';
 
   @override
   String get monday => 'Lundi';
@@ -139,7 +139,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get uvHigh => 'Élevé';
 
   @override
-  String get uvVeryHigh => 'Très Élevé';
+  String get uvVeryHigh => 'Très élevé';
 
   @override
   String get uvExtreme => 'Extrême';
@@ -190,19 +190,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get windbreaker => 'Coupe-vent';
 
   @override
-  String get aqiGood => 'Bon';
+  String get aqiGood => 'Bonne';
 
   @override
-  String get aqiFair => 'Correct';
+  String get aqiFair => 'Correcte';
 
   @override
-  String get aqiModerate => 'Modéré';
+  String get aqiModerate => 'Moyenne';
 
   @override
-  String get aqiPoor => 'Mauvais';
+  String get aqiPoor => 'Mauvaise';
 
   @override
-  String get aqiVeryPoor => 'Très Mauvais';
+  String get aqiVeryPoor => 'Très mauvaise';
 
   @override
   String get aqiRecGood =>
@@ -225,13 +225,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Restez à l\'intérieur. La qualité de l\'air est dangereuse.';
 
   @override
-  String get precipLight => 'Léger';
+  String get precipLight => 'Faibles';
 
   @override
-  String get precipMod => 'Mod';
+  String get precipMod => 'Modérées';
 
   @override
-  String get precipHeavy => 'Fort';
+  String get precipHeavy => 'Fortes';
 
   @override
   String get precipStorm => 'Orage';
@@ -240,7 +240,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get advancedAnalytics => 'Analyses avancées';
 
   @override
-  String get multiParameterAnalysis => 'Analyse Multi-Paramètres';
+  String get multiParameterAnalysis => 'Évolution des conditions météo';
 
   @override
   String get noDataAvailable => 'Aucune donnée disponible';
@@ -249,13 +249,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get avgTemp => 'Température moyenne';
 
   @override
-  String get avgHumidity => 'Humidité Moy';
+  String get avgHumidity => 'Humidité moyenne';
 
   @override
-  String get avgWind => 'Vent Moy';
+  String get avgWind => 'Vent moyen';
 
   @override
-  String get weatherRadar => 'Radar des Conditions Météo';
+  String get weatherRadar => 'Profil météo';
 
   @override
   String get pressure => 'Pression';
@@ -264,7 +264,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get clouds => 'Nuages';
 
   @override
-  String get dayVsNight => 'Comparaison Jour vs Nuit';
+  String get dayVsNight => 'Jour et nuit';
 
   @override
   String get day => 'Jour';
@@ -273,19 +273,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get night => 'Nuit';
 
   @override
-  String get precipitationForecast => 'Prévisions de pluie';
+  String get precipitationForecast => 'Probabilité de pluie';
 
   @override
   String get likely => 'Probable';
 
   @override
-  String get veryLikely => 'Très Probable';
+  String get veryLikely => 'Très probable';
 
   @override
   String get temperatureHeatmap => 'Carte thermique';
 
   @override
-  String get temperatureScale => 'Échelle de Température :';
+  String get temperatureScale => 'Échelle de température';
 
   @override
   String get notificationDenied =>
@@ -316,7 +316,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trend => 'Évolution des températures';
 
   @override
-  String get slogan => 'Quel temps fera-t-il ?';
+  String get slogan => 'Quel temps fera‑t‑il ?';
 
   @override
   String get clearSky => 'Ciel dégagé';
@@ -338,4 +338,160 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get toggleTheme => 'Changer de thème';
+
+  @override
+  String get overview => 'Aperçu';
+
+  @override
+  String get hourly => 'Par heure';
+
+  @override
+  String get trendTab => 'Tendance';
+
+  @override
+  String get details => 'Détails';
+
+  @override
+  String get conditions => 'Conditions météo';
+
+  @override
+  String get weatherLabel => 'Temps';
+
+  @override
+  String get windPressure => 'Vent et pression';
+
+  @override
+  String get windSpeed => 'Vitesse du vent';
+
+  @override
+  String get direction => 'Direction';
+
+  @override
+  String get sunPath => 'Course du soleil';
+
+  @override
+  String get sunrise => 'Lever du soleil';
+
+  @override
+  String get sunset => 'Coucher du soleil';
+
+  @override
+  String get unknown => 'Inconnu';
+
+  @override
+  String get pollen => 'Pollens et allergies';
+
+  @override
+  String get dominant => 'Pollen dominant';
+
+  @override
+  String get pollenLow => 'Peu de pollen dans l’air.';
+
+  @override
+  String get pollenModerate => 'Concentration de pollen modérée.';
+
+  @override
+  String get pollenHigh => 'Concentration de pollen élevée.';
+
+  @override
+  String get pollenVeryHigh => 'Concentration de pollen très élevée.';
+
+  @override
+  String get pollenExtreme => 'Concentration de pollen extrême.';
+
+  @override
+  String get locating => 'Localisation en cours…';
+
+  @override
+  String get selectedCity => 'Ville sélectionnée';
+
+  @override
+  String get gpsOff => 'Localisation désactivée';
+
+  @override
+  String get gpsDenied => 'Accès à la position refusé';
+
+  @override
+  String get gpsSettings => 'Autorisez la localisation dans les réglages.';
+
+  @override
+  String get gpsError => 'Position indisponible';
+
+  @override
+  String get located => 'Position trouvée';
+
+  @override
+  String get recenter => 'Recentrer la carte';
+
+  @override
+  String get zoomIn => 'Zoom avant';
+
+  @override
+  String get zoomOut => 'Zoom arrière';
+
+  @override
+  String get playRadar => 'Lire l’animation';
+
+  @override
+  String get pauseRadar => 'Mettre en pause';
+
+  @override
+  String get radarUnavailable => 'Radar indisponible';
+
+  @override
+  String get radarLoading => 'Chargement du radar…';
+
+  @override
+  String get alertTitle => 'Alertes météo';
+
+  @override
+  String get alertDesc => 'Alertes météo importantes';
+
+  @override
+  String get dailySummary => 'Bulletin quotidien';
+
+  @override
+  String get addFavorite => 'Enregistrer cette ville';
+
+  @override
+  String get removeFavorite => 'Retirer cette ville';
+
+  @override
+  String get sourceLabel => 'Source';
+
+  @override
+  String get precipTooltip => 'Risque de pluie';
+
+  @override
+  String get partlyCloudy => 'Peu nuageux';
+
+  @override
+  String get dateLabel => 'Date';
+
+  @override
+  String get today => 'Aujourd’hui';
+
+  @override
+  String get tomorrow => 'Demain';
+
+  @override
+  String get localTime => 'Heure locale';
+
+  @override
+  String get updated => 'Mise à jour';
+
+  @override
+  String get currentWeather => 'Actuellement';
+
+  @override
+  String get lastReading => 'Dernier relevé';
+
+  @override
+  String get forecastRange => 'Plage prévue';
+
+  @override
+  String get peakRain => 'Risque maximal';
+
+  @override
+  String get chartValues => 'Afficher les valeurs';
 }

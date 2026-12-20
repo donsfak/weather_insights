@@ -1,5 +1,8 @@
 // ignore_for_file: deprecated_member_use, unnecessary_import
 
+import 'package:intl/intl.dart';
+import '../l10n/weather_format.dart';
+import '../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui';
 import 'package:fl_chart/fl_chart.dart';
@@ -24,6 +27,7 @@ class WeatherDetailsScreen extends StatefulWidget {
 
 class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
     with SingleTickerProviderStateMixin {
+  AppLocalizations get t => AppLocalizations.of(context)!;
   late TabController _tabController;
 
   @override
@@ -43,7 +47,7 @@ class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
 
   @override
   Widget build(BuildContext context) {
-    final dateStr = "${widget.day.date.month}/${widget.day.date.day}";
+    final dateStr = DateFormat.MMMEd(t.localeName).format(widget.day.date);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -63,7 +67,7 @@ class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
           ),
         ),
         title: Text(
-          "$dateStr Details",
+          '${t.details} · $dateStr',
           style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
@@ -109,10 +113,12 @@ class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),
-                    tabs: const [
-                      Tab(text: "Overview"),
-                      Tab(text: "Hourly"),
-                      Tab(text: "7-Day Trend"),
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
+                    tabs: [
+                      Tab(text: t.overview),
+                      Tab(text: t.hourly),
+                      Tab(text: t.trendTab),
                     ],
                   ),
                 ),
@@ -146,14 +152,14 @@ class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
             padding: const EdgeInsets.all(20),
             child: Column(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
                   children: [
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "${widget.day.temp.toStringAsFixed(1)}°C",
+                          "${t.number(widget.day.temp, 1)}°C",
                           style: const TextStyle(
                             fontSize: 56,
                             fontWeight: FontWeight.bold,
@@ -161,7 +167,7 @@ class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
                           ),
                         ),
                         Text(
-                          widget.day.condition,
+                          t.condition(widget.day.icon),
                           style: TextStyle(
                             fontSize: 18,
                             color: Colors.white.withOpacity(0.8),
@@ -185,16 +191,18 @@ class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
                 const SizedBox(height: 24),
                 Container(height: 1, color: Colors.white.withOpacity(0.2)),
                 const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                Wrap(
+                  alignment: WrapAlignment.spaceAround,
+                  spacing: 14,
+                  runSpacing: 8,
                   children: [
                     _buildTempInfo(
-                      "Feels like",
-                      "${widget.day.feelsLike.toStringAsFixed(1)}°C",
+                      t.feelsLike,
+                      "${t.number(widget.day.feelsLike, 1)}°C",
                     ),
                     _buildTempInfo(
                       "Min/Max",
-                      "${widget.day.minTemp.toStringAsFixed(1)}° / ${widget.day.maxTemp.toStringAsFixed(1)}°C",
+                      "${t.number(widget.day.minTemp, 1)}° / ${t.number(widget.day.maxTemp, 1)}°C",
                     ),
                   ],
                 ),
@@ -202,8 +210,8 @@ class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            "Conditions",
+          Text(
+            t.conditions,
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -215,20 +223,20 @@ class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
             padding: const EdgeInsets.all(20),
             child: Column(
               children: [
-                _buildInfoRow("Weather", widget.day.condition),
+                _buildInfoRow(t.weatherLabel, t.condition(widget.day.icon)),
                 const SizedBox(height: 16),
-                _buildInfoRow("Clouds", "${widget.day.cloudiness}%"),
+                _buildInfoRow(t.clouds, "${widget.day.cloudiness}%"),
                 const SizedBox(height: 16),
                 _buildInfoRow(
-                  "Precipitation",
-                  "${widget.day.precipitation.toStringAsFixed(2)} mm",
+                  t.precipitation,
+                  "${t.number(widget.day.precipitation, 2)} mm",
                 ),
               ],
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            "Wind & Pressure",
+          Text(
+            t.windPressure,
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -241,13 +249,13 @@ class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
             child: Column(
               children: [
                 _buildInfoRow(
-                  "Wind Speed",
-                  "${widget.day.wind.toStringAsFixed(2)} m/s",
+                  t.windSpeed,
+                  "${t.number(widget.day.wind, 2)} m/s",
                 ),
                 const SizedBox(height: 16),
-                _buildInfoRow("Direction", "${widget.day.windDirection}°"),
+                _buildInfoRow(t.direction, "${widget.day.windDirection}°"),
                 const SizedBox(height: 16),
-                _buildInfoRow("Pressure", "${widget.day.pressure} hPa"),
+                _buildInfoRow(t.pressure, "${widget.day.pressure} hPa"),
               ],
             ),
           ),
@@ -287,7 +295,7 @@ class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
                         ),
                       ),
                       Text(
-                        hour.condition,
+                        t.condition(hour.icon),
                         style: TextStyle(
                           color: Colors.white.withOpacity(0.7),
                           fontSize: 14,
@@ -297,7 +305,7 @@ class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
                   ),
                 ),
                 Text(
-                  "${hour.temp.toStringAsFixed(1)}°C",
+                  "${t.number(hour.temp, 1)}°C",
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 24,
@@ -316,7 +324,7 @@ class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
     if (widget.hourlyData.isEmpty) {
       return Center(
         child: Text(
-          "No data available",
+          t.noDataAvailable,
           style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 16),
         ),
       );
@@ -339,8 +347,8 @@ class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Temperature Trend",
+          Text(
+            t.trend,
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -461,7 +469,7 @@ class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
                         return touchedSpots.map((spot) {
                           final hour = widget.hourlyData[spot.x.toInt()];
                           return LineTooltipItem(
-                            "${hour.temp.toStringAsFixed(1)}°C\n${hour.dateTime.hour}:00",
+                            "${t.number(hour.temp, 1)}°C\n${hour.dateTime.hour}:00",
                             const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
@@ -501,8 +509,9 @@ class _WeatherDetailsScreenState extends State<WeatherDetailsScreen>
   }
 
   Widget _buildInfoRow(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: 10,
       children: [
         Text(
           label,

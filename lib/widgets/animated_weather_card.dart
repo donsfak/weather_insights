@@ -1,3 +1,6 @@
+import 'package:intl/intl.dart';
+import '../l10n/weather_format.dart';
+import '../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -69,7 +72,9 @@ class _AnimatedWeatherCardState extends State<AnimatedWeatherCard>
 
   @override
   Widget build(BuildContext context) {
-    final dateStr = "${widget.day.date.month}/${widget.day.date.day}";
+    final dateStr = DateFormat.MMMEd(
+      Localizations.localeOf(context).languageCode,
+    ).format(widget.day.date);
     return AnimatedBuilder(
       animation: _scaleController,
       builder: (context, child) => Transform.scale(
@@ -145,7 +150,7 @@ class _AnimatedWeatherCardState extends State<AnimatedWeatherCard>
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        "${widget.day.temp.toStringAsFixed(1)}°C",
+                        "${AppLocalizations.of(context)!.number(widget.day.temp)}°C",
                         style: GoogleFonts.poppins(
                           fontSize: 22,
                           fontWeight: FontWeight.w600,
@@ -154,7 +159,9 @@ class _AnimatedWeatherCardState extends State<AnimatedWeatherCard>
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        widget.day.condition,
+                        AppLocalizations.of(
+                          context,
+                        )!.condition(widget.day.icon),
                         style: GoogleFonts.poppins(
                           fontSize: 14,
                           color: const Color(0xE6FFFFFF), // 90% opacity white

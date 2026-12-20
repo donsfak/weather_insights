@@ -12,7 +12,7 @@
         android:layout_centerHorizontal="true"
         android:textSize="14sp"
         android:textColor="#FFFFFF"
-        android:text="Loading..." />
+        android:text="Weather Insights" />
 
     <TextView
         android:id="@+id/temperature"
@@ -42,6 +42,6 @@
         android:layout_centerHorizontal="true"
         android:textSize="10sp"
         android:textColor="#999999"
-        android:text="Updated: --:--" />
+        android:text="--:--" />
 
 </RelativeLayout>
