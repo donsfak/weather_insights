@@ -68,6 +68,28 @@ docker run --rm --read-only --cap-drop ALL --env-file server/.env -p 127.0.0.1:8
 
 En déploiement, fournir OPENWEATHER_KEY_FILE via un secret monté ou OPENWEATHER_API_KEY via le gestionnaire de secrets de l’hébergeur. Placer le service derrière HTTPS, désactiver les journaux contenant les paramètres GPS, configurer WEB_ORIGIN pour le site et adapter REQUESTS_PER_MINUTE au quota. Le budget est global par processus et inclut les tuiles. Le serveur ne gère pas l’identité des clients. Avant ouverture publique, prévoir une politique de quota par client et une limite commune en cas de réplication. Le contrôle /healthz vérifie le démarrage du serveur, sans consommer de requête OpenWeather.
 
+### Déploiement sur Railway
+
+Le service Node se déploie indépendamment du client Flutter. Dans Railway, relier le service au dépôt GitHub sur `main` et renseigner ces paramètres avant le premier déploiement.
+
+| Paramètre | Valeur |
+|---|---|
+| Root Directory | `/server` |
+| Railway Config File | `/server/railway.json` |
+| OPENWEATHER_API_KEY | Clé privée à saisir dans les variables du service Railway |
+| PORT | Fourni par Railway |
+| WEB_ORIGIN | Pour le client Web uniquement, origine HTTPS exacte du site sans barre finale |
+
+Le [fichier de configuration](server/railway.json) utilise le Dockerfile et contrôle `/healthz`. Conserver une seule réplique tant que la limite de requêtes est en mémoire. Après le déploiement, générer le domaine public et tester les données réelles depuis la racine du projet. Ce test consomme deux appels OpenWeather.
+
+```bash
+export WEATHER_API_URL=https://votre-domaine.up.railway.app
+node tool/check_weather_api.mjs
+flutter run --dart-define="WEATHER_API_URL=$WEATHER_API_URL"
+```
+
+Pour les builds de distribution, utiliser la même origine publique dans la variable `WEATHER_API_URL` du pipeline. Voir la [configuration des monorepos Railway](https://docs.railway.com/deployments/monorepo).
+
 ## Vérifications
 
 ```bash
