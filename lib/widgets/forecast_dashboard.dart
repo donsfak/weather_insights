@@ -23,6 +23,7 @@ class ForecastDashboard extends StatefulWidget {
   final WeatherModel data;
   final AirQualityModel? quality;
   final bool demo;
+  final DateTime Function()? clock;
   final ValueChanged<WeatherAlert> onDismiss;
   final VoidCallback onRefresh;
   const ForecastDashboard({
@@ -30,6 +31,7 @@ class ForecastDashboard extends StatefulWidget {
     required this.data,
     required this.quality,
     required this.demo,
+    this.clock,
     required this.onDismiss,
     required this.onRefresh,
   });
@@ -39,25 +41,48 @@ class ForecastDashboard extends StatefulWidget {
 
 class _ForecastDashboardState extends State<ForecastDashboard> {
   Timer? _tick;
+  late final AppLifecycleListener _lifecycle;
+  DateTime get _now => (widget.clock?.call() ?? DateTime.now()).toUtc();
+
   @override
   void initState() {
     super.initState();
-    _scheduleMinute();
+    _lifecycle = AppLifecycleListener(onResume: _refreshTime);
+    _scheduleTick();
   }
 
-  void _scheduleMinute() {
-    final now = DateTime.now();
-    _tick = Timer(
-      Duration(milliseconds: 60000 - now.second * 1000 - now.millisecond),
-      () {
-        setState(() {});
-        _scheduleMinute();
-      },
+  @override
+  void didUpdateWidget(ForecastDashboard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _scheduleTick();
+  }
+
+  void _refreshTime() {
+    setState(() {});
+    _scheduleTick();
+  }
+
+  void _scheduleTick() {
+    _tick?.cancel();
+    final now = _now;
+    final nextMinute = DateTime.utc(
+      now.year,
+      now.month,
+      now.day,
+      now.hour,
+      now.minute + 1,
     );
+    final sunset = widget.data.daily.first.sunset;
+    final next =
+        sunset != null && sunset.isAfter(now) && sunset.isBefore(nextMinute)
+        ? sunset
+        : nextMinute;
+    _tick = Timer(next.difference(now), _refreshTime);
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _tick?.cancel();
     super.dispose();
   }
@@ -66,7 +91,7 @@ class _ForecastDashboardState extends State<ForecastDashboard> {
   Widget build(BuildContext context) {
     final ForecastDashboard(:data, :demo, :quality, :onRefresh, :onDismiss) =
         widget;
-    final now = DateTime.now().toUtc();
+    final now = _now;
     final local = data.cityTime(now);
     final current = data.current;
     final stamp = current?.timestamp ?? data.fetchedAt;
@@ -79,7 +104,8 @@ class _ForecastDashboardState extends State<ForecastDashboard> {
     final day = data.daily.first;
     final settings = SettingsManager();
     final saved = settings.savedLocations.value.contains(data.city);
-    final code = current?.icon ?? day.icon;
+    final code = data.conditionCodeAt(now);
+    final uvMax = data.uvMaxAt(now);
     final (icon, description) = weatherCondition(code, t);
     final timeLabel = data.offsetSeconds == null ? 'UTC' : t.localTime;
     final time = DateFormat.Hm(t.localeName);
@@ -304,13 +330,14 @@ class _ForecastDashboardState extends State<ForecastDashboard> {
             if (data.hourly.isNotEmpty)
               HourlyPrecipitationGraph(next24Hours: slots),
             ClothingRecommendationCard(
-              temperature: current?.temp ?? day.temp,
-              condition: current?.condition ?? day.condition,
+              feelsLike: current?.feelsLike ?? day.feelsLike,
+              weatherCode: code,
+              isCurrent: current != null && !stale,
               wind: current?.wind ?? day.wind,
               humidity: current?.humidity ?? day.humidity,
             ),
             if (quality != null) AirQualityCard(airQuality: quality),
-            if (day.uvi > 0) UVIndexCard(uvIndex: day.uvi),
+            if (uvMax != null) UVIndexCard(uvIndex: uvMax),
           ],
         ),
       ),

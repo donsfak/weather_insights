@@ -28,12 +28,14 @@ class UVIndexCard extends StatelessWidget {
             children: [
               Icon(Icons.wb_sunny, color: uvColor, size: 24),
               const SizedBox(width: 8),
-              Text(
-                AppLocalizations.of(context)!.uvIndex,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context)!.uvIndex,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ],

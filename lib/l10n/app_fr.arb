@@ -38,7 +38,7 @@
   "friday": "Vendredi",
   "saturday": "Samedi",
   "sunday": "Dimanche",
-  "uvIndex": "Indice UV",
+  "uvIndex": "Indice UV maximal du jour",
   "uvLow": "Faible",
   "uvModerate": "Modéré",
   "uvHigh": "Élevé",
@@ -158,5 +158,8 @@
   "lastReading": "Dernier relevé",
   "forecastRange": "Plage prévue",
   "peakRain": "Risque maximal",
-  "chartValues": "Afficher les valeurs"
+  "chartValues": "Afficher les valeurs",
+  "breathableClothes": "Vêtements légers et respirants",
+  "raincoat": "Imperméable",
+  "estimatedOutfit": "Estimation"
 }

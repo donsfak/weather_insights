@@ -38,7 +38,7 @@
   "friday": "Friday",
   "saturday": "Saturday",
   "sunday": "Sunday",
-  "uvIndex": "UV Index",
+  "uvIndex": "Daily maximum UV index",
   "uvLow": "Low",
   "uvModerate": "Moderate",
   "uvHigh": "High",
@@ -158,5 +158,8 @@
   "lastReading": "Last reading",
   "forecastRange": "Forecast range",
   "peakRain": "Peak chance",
-  "chartValues": "Show values"
+  "chartValues": "Show values",
+  "breathableClothes": "Light, breathable clothing",
+  "raincoat": "Raincoat",
+  "estimatedOutfit": "Estimate"
 }

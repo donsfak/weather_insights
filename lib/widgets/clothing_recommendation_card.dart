@@ -1,180 +1,134 @@
 import 'package:flutter/material.dart';
-import 'dart:ui';
 import '../l10n/app_localizations.dart';
+import '../l10n/weather_format.dart';
+import '../managers/settings_manager.dart';
+import 'glass_container.dart';
 
 class ClothingRecommendationCard extends StatelessWidget {
-  final double temperature;
-  final String condition;
+  /// Decisions always use Celsius and m/s, independent of the display units.
+  final double feelsLike;
+  final String weatherCode;
   final double wind;
   final int humidity;
+  final bool isCurrent;
 
   const ClothingRecommendationCard({
     super.key,
-    required this.temperature,
-    required this.condition,
+    required this.feelsLike,
+    required this.weatherCode,
     required this.wind,
     required this.humidity,
+    required this.isCurrent,
   });
+
+  List<(String, String)> _recommendations(AppLocalizations t) {
+    final sunny = isCurrent && (weatherCode == '01d' || weatherCode == '02d');
+    final condition = weatherCode.replaceFirst(RegExp(r'[dn]$'), '');
+    return [
+      if (feelsLike < 0) ...[
+        ('🧥', t.heavyCoat),
+        ('🧤', t.gloves),
+        ('🧣', t.scarf),
+      ] else if (feelsLike < 10) ...[
+        ('🧥', t.jacket),
+        ('🧣', t.scarf),
+      ] else if (feelsLike < 20)
+        ('👕', t.longSleeves)
+      else if (humidity >= 75)
+        ('👕', t.breathableClothes)
+      else if (feelsLike < 25)
+        ('👕', t.lightClothes)
+      else
+        ('👕', t.tShirt),
+      if (sunny && feelsLike >= 25) ('🧢', t.hat),
+      if (sunny) ('🕶️', t.sunglasses),
+      if (condition == '09' || condition == '10') ('☂️', t.umbrella),
+      if (condition == '11') ('🧥', t.raincoat),
+      if (condition == '13') ('👢', t.boots),
+      if (wind > 10 && condition != '11') ('🧥', t.windbreaker),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
-    final recommendations = _getRecommendations(context);
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: Colors.white.withOpacity(0.2),
-              width: 1.5,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final t = AppLocalizations.of(context)!;
+    final units = SettingsManager();
+    final summary = [
+      if (!isCurrent) t.estimatedOutfit,
+      t.condition(weatherCode),
+      '${t.feelsLike} ${units.convertTemp(feelsLike).round()}${units.tempUnit}',
+      '${t.humidity} ${t.percent(humidity)}',
+    ];
+    return GlassContainer(
+      opacity: .08,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.checkroom, color: Colors.white, size: 24),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      AppLocalizations.of(context)!.whatToWear,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
+              const Icon(Icons.checkroom, color: Colors.white),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  t.whatToWear,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
                   ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: recommendations
-                    .map(
-                      (rec) =>
-                          _buildRecommendationChip(rec['icon']!, rec['label']!),
-                    )
-                    .toList(),
+                ),
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRecommendationChip(String icon, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(icon, style: const TextStyle(fontSize: 20)),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
+          Text(
+            summary.join(' · '),
+            style: const TextStyle(
+              color: Color(0xffd8eef5),
+              fontSize: 14,
+              height: 1.4,
             ),
+          ),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final (icon, label) in _recommendations(t))
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 9,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .10),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white30),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ExcludeSemantics(
+                        child: Text(icon, style: const TextStyle(fontSize: 20)),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ],
       ),
     );
-  }
-
-  List<Map<String, String>> _getRecommendations(BuildContext context) {
-    final recommendations = <Map<String, String>>[];
-
-    // Temperature-based
-    if (temperature < 0) {
-      recommendations.add({
-        'icon': '🧥',
-        'label': AppLocalizations.of(context)!.heavyCoat,
-      });
-      recommendations.add({
-        'icon': '🧤',
-        'label': AppLocalizations.of(context)!.gloves,
-      });
-      recommendations.add({
-        'icon': '🧣',
-        'label': AppLocalizations.of(context)!.scarf,
-      });
-    } else if (temperature < 10) {
-      recommendations.add({
-        'icon': '🧥',
-        'label': AppLocalizations.of(context)!.jacket,
-      });
-      recommendations.add({
-        'icon': '🧣',
-        'label': AppLocalizations.of(context)!.scarf,
-      });
-    } else if (temperature < 20) {
-      recommendations.add({
-        'icon': '👕',
-        'label': AppLocalizations.of(context)!.longSleeves,
-      });
-    } else if (temperature < 25) {
-      recommendations.add({
-        'icon': '👕',
-        'label': AppLocalizations.of(context)!.lightClothes,
-      });
-    } else {
-      recommendations.add({
-        'icon': '👕',
-        'label': AppLocalizations.of(context)!.tShirt,
-      });
-      recommendations.add({
-        'icon': '🧢',
-        'label': AppLocalizations.of(context)!.hat,
-      });
-    }
-
-    // Condition-based
-    final lower = condition.toLowerCase();
-    if (lower.contains('rain') || lower.contains('drizzle')) {
-      recommendations.add({
-        'icon': '☂️',
-        'label': AppLocalizations.of(context)!.umbrella,
-      });
-    }
-    if (lower.contains('snow')) {
-      recommendations.add({
-        'icon': '👢',
-        'label': AppLocalizations.of(context)!.boots,
-      });
-    }
-    if (lower.contains('sun') || lower.contains('clear')) {
-      recommendations.add({
-        'icon': '🕶️',
-        'label': AppLocalizations.of(context)!.sunglasses,
-      });
-    }
-
-    // Wind-based
-    if (wind > 10) {
-      recommendations.add({
-        'icon': '🧥',
-        'label': AppLocalizations.of(context)!.windbreaker,
-      });
-    }
-
-    return recommendations;
   }
 }

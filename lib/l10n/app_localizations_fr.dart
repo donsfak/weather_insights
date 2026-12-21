@@ -127,7 +127,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sunday => 'Dimanche';
 
   @override
-  String get uvIndex => 'Indice UV';
+  String get uvIndex => 'Indice UV maximal du jour';
 
   @override
   String get uvLow => 'Faible';
@@ -494,4 +494,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chartValues => 'Afficher les valeurs';
+
+  @override
+  String get breathableClothes => 'Vêtements légers et respirants';
+
+  @override
+  String get raincoat => 'Imperméable';
+
+  @override
+  String get estimatedOutfit => 'Estimation';
 }

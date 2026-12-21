@@ -91,7 +91,7 @@ class WeatherService {
         ).wait;
         return WeatherModel.fromJson(
           data,
-          uvIndexOverride: uvIndex,
+          uvMaxByDate: uvIndex,
           current: current,
           fetchedAt: DateTime.now().toUtc(),
         );
@@ -127,10 +127,10 @@ class WeatherService {
     return null;
   }
 
-  Future<double> _fetchUVIndex(double lat, double lon) async {
+  Future<Map<String, double>> _fetchUVIndex(double lat, double lon) async {
     try {
       final uvUrl = Uri.parse(
-        'https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&daily=uv_index_max&timezone=auto&forecast_days=1',
+        'https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&daily=uv_index_max&timezone=auto&forecast_days=2',
       );
 
       final response = await client
@@ -138,12 +138,18 @@ class WeatherService {
           .timeout(const Duration(seconds: 4));
       if (response.statusCode == 200) {
         final data = json.decode(utf8.decode(response.bodyBytes));
-        return (data['daily']['uv_index_max'][0] as num).toDouble();
+        final dates = data['daily']['time'] as List;
+        final values = data['daily']['uv_index_max'] as List;
+        return {
+          for (var i = 0; i < dates.length && i < values.length; i++)
+            if (dates[i] is String && values[i] is num && values[i] >= 0)
+              dates[i] as String: (values[i] as num).toDouble(),
+        };
       }
-      return 0.0;
+      return const {};
     } catch (e) {
       debugPrint('UV index unavailable: ${e.runtimeType}');
-      return 0.0;
+      return const {};
     }
   }
 

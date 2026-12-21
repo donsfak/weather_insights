@@ -33,11 +33,19 @@ WeatherModel demoForecast(DateTime now) {
       'city': {
         'name': 'Abidjan',
         'timezone': 0,
+        'sunset':
+            DateTime.utc(
+              utc.year,
+              utc.month,
+              utc.day,
+              18,
+            ).millisecondsSinceEpoch ~/
+            1000,
         'coord': {'lat': 5.35, 'lon': -4.0},
       },
       'list': slots,
     },
-    uvIndexOverride: 6,
+    uvMaxByDate: {utc.toIso8601String().substring(0, 10): 6},
     current: CurrentConditions.fromJson({
       ...slots.first,
       'dt': utc.millisecondsSinceEpoch ~/ 1000,

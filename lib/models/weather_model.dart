@@ -17,7 +17,6 @@ class DailyForecast {
   final int cloudiness; // percent
   final String condition;
   final String icon;
-  final double uvi;
 
   DailyForecast({
     required this.date,
@@ -36,7 +35,6 @@ class DailyForecast {
     required this.cloudiness,
     required this.condition,
     required this.icon,
-    required this.uvi,
   });
 
   factory DailyForecast.fromJson(Map<String, dynamic> json) {
@@ -51,7 +49,6 @@ class DailyForecast {
       icon: json['weather'][0]['icon'],
       wind: (json['wind_speed'] as num).toDouble(),
       humidity: (json['humidity'] as num).toInt(),
-      uvi: (json['uvi'] as num).toDouble(),
       sunrise: json['sunrise'] != 0
           ? DateTime.fromMillisecondsSinceEpoch((json['sunrise'] as int) * 1000)
           : null,
@@ -77,7 +74,6 @@ class DailyForecast {
       ],
       'wind_speed': wind,
       'humidity': humidity,
-      'uvi': uvi,
       'sunrise': sunrise != null ? sunrise!.millisecondsSinceEpoch ~/ 1000 : 0,
       'sunset': sunset != null ? sunset!.millisecondsSinceEpoch ~/ 1000 : 0,
       'pressure': pressure,
@@ -94,6 +90,28 @@ class WeatherModel {
   final CurrentConditions? current;
   final DateTime? fetchedAt;
   final int? offsetSeconds;
+  // Provider calendar dates, independent of the phone's time zone.
+  final Map<String, double> uvMaxByDate;
+
+  String _cityDate(DateTime instant) =>
+      cityTime(instant).toIso8601String().substring(0, 10);
+
+  double? uvMaxAt(DateTime instant) => uvMaxByDate[_cityDate(instant)];
+
+  String conditionCodeAt(DateTime instant) {
+    final observation = current;
+    if (observation == null) return daily.first.icon;
+    final sunset = daily.first.sunset;
+    final code = observation.icon;
+    if (sunset != null &&
+        !instant.isBefore(sunset) &&
+        (!observation.timestamp.isAfter(sunset) ||
+            _cityDate(observation.timestamp) == _cityDate(sunset)) &&
+        code.endsWith('d')) {
+      return '${code.substring(0, code.length - 1)}n';
+    }
+    return code;
+  }
 
   // City wall times use UTC fields to prevent the handset's DST rules
   // from moving forecast slots or changing the calendar day.
@@ -118,6 +136,7 @@ class WeatherModel {
     this.current,
     this.fetchedAt,
     this.offsetSeconds,
+    this.uvMaxByDate = const {},
     required this.city,
     required this.daily,
     required this.hourly,
@@ -128,7 +147,7 @@ class WeatherModel {
 
   factory WeatherModel.fromJson(
     Map<String, dynamic> json, {
-    double? uvIndexOverride,
+    Map<String, double> uvMaxByDate = const {},
     CurrentConditions? current,
     DateTime? fetchedAt,
   }) {
@@ -167,7 +186,6 @@ class WeatherModel {
       int sumWindDir = 0;
       int sumCloud = 0;
       double sumPrecip = 0;
-      double sumUvi = 0; // Added for UVI
       int count = entries.length;
 
       for (var e in entries) {
@@ -185,7 +203,6 @@ class WeatherModel {
         sumWind += windVal;
         sumWindDir += (e['wind']['deg'] as num).toInt();
         sumCloud += (e['clouds']?['all'] as num?)?.toInt() ?? 0;
-        sumUvi += (e['uvi'] as num?)?.toDouble() ?? 0.0; // Added for UVI
 
         // precipitation
         if (e['rain'] != null && e['rain']['3h'] != null) {
@@ -204,8 +221,6 @@ class WeatherModel {
       final avgWind = sumWind / count;
       final avgWindDir = (sumWindDir / count).round();
       final avgCloud = (sumCloud / count).round();
-      final avgUvi =
-          uvIndexOverride ?? (sumUvi / count); // Use override if available
 
       // choose representative weather entry (noon or first)
       final rep = entries.firstWhere(
@@ -238,7 +253,6 @@ class WeatherModel {
           cloudiness: avgCloud,
           condition: condition,
           icon: icon,
-          uvi: avgUvi, // Added for UVI
         ),
       );
     });
@@ -277,6 +291,7 @@ class WeatherModel {
       current: current,
       fetchedAt: fetchedAt,
       offsetSeconds: offset,
+      uvMaxByDate: uvMaxByDate,
       city: json['city']['name'],
       daily: daily,
       hourly: hourly,
@@ -295,6 +310,7 @@ class WeatherModel {
           ? null
           : DateTime.parse(json['fetchedAt']),
       offsetSeconds: json['offsetSeconds'],
+      uvMaxByDate: Map<String, double>.from(json['uvMaxByDate'] ?? const {}),
       city: json['city'],
       lat: (json['lat'] as num).toDouble(),
       lon: (json['lon'] as num).toDouble(),
@@ -315,6 +331,7 @@ class WeatherModel {
       'city': city,
       'current': current?.toJson(),
       'offsetSeconds': offsetSeconds,
+      'uvMaxByDate': uvMaxByDate,
       'fetchedAt': fetchedAt?.toUtc().toIso8601String(),
       'lat': lat,
       'lon': lon,

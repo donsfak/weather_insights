@@ -1,3 +1,4 @@
+import 'package:weather_insights_app/widgets/uv_index_card.dart';
 import 'package:weather_insights_app/models/weather_model.dart';
 import 'package:weather_insights_app/widgets/forecast_dashboard.dart';
 import 'dart:convert';
@@ -187,6 +188,85 @@ void main() {
     expect(data.daily.first.maxTemp, 18);
     expect(data.daily.last.minTemp, 21);
     expect(data.daily.last.date, DateTime.utc(2027, 1, 1));
+  });
+
+  Widget timedDashboard(WeatherModel data, DateTime Function() clock) =>
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: ForecastDashboard(
+              data: data,
+              clock: clock,
+              quality: null,
+              demo: false,
+              onDismiss: (_) {},
+              onRefresh: () {},
+            ),
+          ),
+        ),
+      );
+
+  for (final code in ['01d', '02d']) {
+    testWidgets('Fresh $code expires at sunset without another request', (
+      tester,
+    ) async {
+      var now = DateTime.utc(2026, 12, 31, 17, 59, 20);
+      final json = demoForecast(now).toJson();
+      json['current']['weather'][0]['icon'] = code;
+      final sunset = now.add(const Duration(seconds: 15));
+      json['daily'][0]['sunset'] = sunset.millisecondsSinceEpoch ~/ 1000;
+      json['offsetSeconds'] = 3600;
+      final data = WeatherModel.fromCacheJson(json);
+      await tester.pumpWidget(timedDashboard(data, () => now));
+      await tester.pumpAndSettle();
+      expect(find.text('Chapeau'), findsOneWidget);
+      expect(find.text('Lunettes de soleil'), findsOneWidget);
+      now = sunset;
+      await tester.pump(const Duration(seconds: 15));
+      expect(find.text('Actuellement'), findsOneWidget);
+      expect(find.text('Chapeau'), findsNothing);
+      expect(find.text('Lunettes de soleil'), findsNothing);
+    });
+  }
+
+  for (final hasTomorrow in [true, false]) {
+    testWidgets(
+      'Local midnight updates UV, next value available = $hasTomorrow',
+      (tester) async {
+        var now = DateTime.utc(2026, 12, 31, 18, 29, 50);
+        final json = demoForecast(now).toJson();
+        json['offsetSeconds'] = 19800;
+        if (hasTomorrow) json['uvMaxByDate']['2027-01-01'] = 3.0;
+        final data = WeatherModel.fromCacheJson(json);
+        await tester.pumpWidget(timedDashboard(data, () => now));
+        await tester.pumpAndSettle();
+        final card = find.byType(UVIndexCard);
+        expect(tester.widget<UVIndexCard>(card).uvIndex, 6);
+        now = now.add(const Duration(seconds: 10));
+        await tester.pump(const Duration(seconds: 10));
+        if (hasTomorrow) {
+          expect(tester.widget<UVIndexCard>(card).uvIndex, 3);
+        } else {
+          expect(card, findsNothing);
+        }
+      },
+    );
+  }
+
+  test('A late daylight code cannot override sunset on the same local day', () {
+    final now = DateTime.utc(2026, 12, 31, 17);
+    final json = demoForecast(now).toJson();
+    json['daily'][0]['sunset'] = now.millisecondsSinceEpoch ~/ 1000 - 60;
+    expect(WeatherModel.fromCacheJson(json).conditionCodeAt(now), '02n');
+    json['daily'][0]['sunset'] -= 86400;
+    expect(WeatherModel.fromCacheJson(json).conditionCodeAt(now), '02d');
+  });
+
+  test('Legacy cache does not display an undated UV value', () {
+    final now = DateTime.utc(2026, 12, 31);
+    final json = demoForecast(now).toJson()..remove('uvMaxByDate');
+    json['daily'][0]['uvi'] = 7.0;
+    expect(WeatherModel.fromCacheJson(json).uvMaxAt(now), isNull);
   });
 
   testWidgets(

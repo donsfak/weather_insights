@@ -4,24 +4,21 @@ Weather Insights est une application Flutter en français par défaut. Elle affi
 
 ## Aperçu sur Pixel 6
 
-Ces six captures montrent Abidjan sur Android 15 avec les données météo et de qualité de l’air d’[OpenWeather](https://openweathermap.org/) via Railway. L’indice UV provient d’[Open-Meteo](https://open-meteo.com/). Sélectionner une image pour l’agrandir.
+Ces captures montrent Abidjan sur Android 15 avec les données météo et de qualité de l’air d’[OpenWeather](https://openweathermap.org/) via Railway. L’indice UV correspond au maximum prévu pour la journée par [Open-Meteo](https://open-meteo.com/). Sélectionner une image pour l’agrandir.
 
-| Météo locale | Prévisions | Tendances |
+| Météo locale | Comment s’habiller, air et UV | Prévisions |
 |:---:|:---:|:---:|
-| <a href="docs/mobile.png"><img src="docs/mobile.png" alt="Abidjan de nuit avec température, ressenti, vent, humidité et pression" width="250"></a> | <a href="docs/previsions.png"><img src="docs/previsions.png" alt="Températures et pluie par tranches de trois heures, puis prévisions par jour" width="250"></a> | <a href="docs/graphiques.png"><img src="docs/graphiques.png" alt="Températures minimales et maximales et probabilité de pluie sur 24 heures" width="250"></a> |
+| <a href="docs/mobile.png"><img src="docs/mobile.png" alt="Abidjan de nuit, ciel couvert, ressenti de 26 °C et humidité de 100 %" width="250"></a> | <a href="docs/air.png"><img src="docs/air.png" alt="Vêtements légers et respirants pour une nuit chaude et humide, qualité de l’air et indice UV maximal du jour" width="250"></a> | <a href="docs/previsions.png"><img src="docs/previsions.png" alt="Prévisions par tranches de trois heures et températures par jour" width="250"></a> |
 
-| Analyses avancées | Profil météo | Qualité de l’air et UV |
+| Tendances | Analyses avancées | Profil météo |
 |:---:|:---:|:---:|
-| <a href="docs/analyses.png"><img src="docs/analyses.png" alt="Courbes de température et d’humidité avec filtres et valeurs détaillées" width="250"></a> | <a href="docs/profil.png"><img src="docs/profil.png" alt="Diagramme radar et valeurs de cinq indicateurs météo" width="250"></a> | <a href="docs/air.png"><img src="docs/air.png" alt="Conseils vestimentaires, particules fines, ozone et indice UV" width="250"></a> |
+| <a href="docs/graphiques.png"><img src="docs/graphiques.png" alt="Températures minimales et maximales et probabilité de pluie sur 24 heures" width="250"></a> | <a href="docs/analyses.png"><img src="docs/analyses.png" alt="Courbes de température et d’humidité avec filtres et valeurs détaillées" width="250"></a> | <a href="docs/profil.png"><img src="docs/profil.png" alt="Diagramme radar et moyennes des indicateurs sur les créneaux du jour" width="250"></a> |
 
-<details>
-<summary>Accueil et paramètres du mode de test sans clé</summary>
+| Carte thermique | Accueil | Paramètres |
+|:---:|:---:|:---:|
+| <a href="docs/thermique.png"><img src="docs/thermique.png" alt="Températures minimales, moyennes et maximales par jour" width="250"></a> | <a href="docs/accueil.png"><img src="docs/accueil.png" alt="Recherche par ville et accès aux lieux enregistrés" width="250"></a> | <a href="docs/parametres.png"><img src="docs/parametres.png" alt="Unités, langue, notifications et lieux enregistrés" width="250"></a> |
 
-| Accueil en mode test | Paramètres |
-|:---:|:---:|
-| <a href="docs/accueil.png"><img src="docs/accueil.png" alt="Recherche par ville et accès à la démo sans clé" width="250"></a> | <a href="docs/parametres.png"><img src="docs/parametres.png" alt="Unités, langue, notifications et lieux enregistrés" width="250"></a> |
-
-</details>
+À Abidjan, avec un ressenti de 26 °C et 100 % d’humidité sous un ciel couvert, la carte **Comment s’habiller** propose des vêtements légers et respirants. Les conseils tiennent compte du ressenti, de l’humidité, du vent et des conditions de jour ou de nuit.
 
 ## Tester dans Android Studio
 
