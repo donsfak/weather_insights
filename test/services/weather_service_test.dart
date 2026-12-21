@@ -45,7 +45,10 @@ void main() {
         when(mockClient.get(any)).thenAnswer((invocation) async {
           final uri = invocation.positionalArguments.first as Uri;
           if (uri.host == 'api.open-meteo.com') {
-            return http.Response('{"daily":{"uv_index_max":[4]}}', 200);
+            return http.Response(
+              '{"daily":{"time":["2022-08-30","2022-08-31"],"uv_index_max":[4,0]}}',
+              200,
+            );
           }
           if (uri.path == '/v1/current') {
             return http.Response(
@@ -68,6 +71,9 @@ void main() {
         expect(cached?.current?.timestamp, result?.current?.timestamp);
         expect(cached?.fetchedAt, result?.fetchedAt);
         expect(cached?.offsetSeconds, 7200);
+        expect(cached?.uvMaxAt(DateTime.utc(2022, 8, 30, 21, 59)), 4);
+        expect(cached?.uvMaxAt(DateTime.utc(2022, 8, 30, 22)), 0);
+        expect(cached?.uvMaxAt(DateTime.utc(2022, 8, 31, 22)), isNull);
       });
 
       test('returns null when API call fails with 404', () async {

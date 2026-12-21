@@ -44,6 +44,7 @@ class OpenMeteoPreview {
         'forecast_hours': '120',
         'wind_speed_unit': 'ms',
         'timezone': 'auto',
+        'daily': 'sunset',
         'current':
             'temperature_2m,apparent_temperature,relative_humidity_2m,pressure_msl,wind_speed_10m,weather_code,is_day',
         'hourly':
@@ -55,6 +56,7 @@ class OpenMeteoPreview {
       data['hourly'],
       offset: data['utc_offset_seconds'] ?? 0,
       current: data['current'],
+      sunset: (data['daily']?['sunset'] as List?)?.firstOrNull,
     );
   }
 
@@ -95,6 +97,7 @@ class OpenMeteoPreview {
     Map<String, dynamic> place,
     Map<String, dynamic> h, {
     int offset = 0,
+    String? sunset,
     Map<String, dynamic>? current,
   }) {
     final times = h['time'] as List;
@@ -138,6 +141,10 @@ class OpenMeteoPreview {
         'city': {
           'name': place['name'],
           'timezone': offset,
+          if (sunset != null)
+            'sunset':
+                DateTime.parse('${sunset}Z').millisecondsSinceEpoch ~/ 1000 -
+                offset,
           'coord': {'lat': place['latitude'], 'lon': place['longitude']},
         },
         'list': slots,
