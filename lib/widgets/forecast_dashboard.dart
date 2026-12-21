@@ -304,8 +304,9 @@ class _ForecastDashboardState extends State<ForecastDashboard> {
             if (data.hourly.isNotEmpty)
               HourlyPrecipitationGraph(next24Hours: slots),
             ClothingRecommendationCard(
-              temperature: current?.temp ?? day.temp,
-              condition: current?.condition ?? day.condition,
+              feelsLike: current?.feelsLike ?? day.feelsLike,
+              weatherCode: code,
+              isCurrent: current != null && !stale,
               wind: current?.wind ?? day.wind,
               humidity: current?.humidity ?? day.humidity,
             ),

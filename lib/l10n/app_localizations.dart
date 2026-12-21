@@ -335,7 +335,7 @@ abstract class AppLocalizations {
   /// No description provided for @uvIndex.
   ///
   /// In en, this message translates to:
-  /// **'UV Index'**
+  /// **'Daily maximum UV index'**
   String get uvIndex;
 
   /// No description provided for @uvLow.
@@ -1057,6 +1057,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show values'**
   String get chartValues;
+
+  /// No description provided for @breathableClothes.
+  ///
+  /// In en, this message translates to:
+  /// **'Light, breathable clothing'**
+  String get breathableClothes;
+
+  /// No description provided for @raincoat.
+  ///
+  /// In en, this message translates to:
+  /// **'Raincoat'**
+  String get raincoat;
+
+  /// No description provided for @estimatedOutfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate'**
+  String get estimatedOutfit;
 }
 
 class _AppLocalizationsDelegate
