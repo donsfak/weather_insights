@@ -9,8 +9,16 @@ class UVIndexCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final uvLevel = _getUVLevel(context, uvIndex);
-    final uvColor = _getUVColor(uvIndex);
+    final t = AppLocalizations.of(context)!;
+    // Apply thresholds to the same tenth shown on the card.
+    final displayed = (uvIndex * 10).round() / 10;
+    final (uvLevel, uvColor, recommendation) = switch (displayed) {
+      < 3 => (t.uvLow, const Color(0xFF00E400), t.uvRecLow),
+      < 6 => (t.uvModerate, const Color(0xFFF7E400), t.uvRecModerate),
+      < 8 => (t.uvHigh, const Color(0xFFF85900), t.uvRecHigh),
+      < 11 => (t.uvVeryHigh, const Color(0xFFD8001D), t.uvRecVeryHigh),
+      _ => (t.uvExtreme, const Color(0xFF6B49C8), t.uvRecExtreme),
+    };
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -30,7 +38,7 @@ class UVIndexCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  AppLocalizations.of(context)!.uvIndex,
+                  t.uvIndex,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -44,7 +52,7 @@ class UVIndexCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                AppLocalizations.of(context)!.number(uvIndex),
+                t.number(displayed),
                 style: TextStyle(
                   fontSize: 48,
                   fontWeight: FontWeight.bold,
@@ -66,7 +74,7 @@ class UVIndexCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      _getUVRecommendation(context, uvIndex),
+                      recommendation,
                       style: const TextStyle(fontSize: 12, color: Colors.white),
                     ),
                   ],
@@ -113,29 +121,5 @@ class UVIndexCard extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  String _getUVLevel(BuildContext context, double uv) {
-    if (uv < 3) return AppLocalizations.of(context)!.uvLow;
-    if (uv < 6) return AppLocalizations.of(context)!.uvModerate;
-    if (uv < 8) return AppLocalizations.of(context)!.uvHigh;
-    if (uv < 11) return AppLocalizations.of(context)!.uvVeryHigh;
-    return AppLocalizations.of(context)!.uvExtreme;
-  }
-
-  Color _getUVColor(double uv) {
-    if (uv < 3) return const Color(0xFF00E400);
-    if (uv < 6) return const Color(0xFFF7E400);
-    if (uv < 8) return const Color(0xFFF85900);
-    if (uv < 11) return const Color(0xFFD8001D);
-    return const Color(0xFF6B49C8);
-  }
-
-  String _getUVRecommendation(BuildContext context, double uv) {
-    if (uv < 3) return AppLocalizations.of(context)!.uvRecLow;
-    if (uv < 6) return AppLocalizations.of(context)!.uvRecModerate;
-    if (uv < 8) return AppLocalizations.of(context)!.uvRecHigh;
-    if (uv < 11) return AppLocalizations.of(context)!.uvRecVeryHigh;
-    return AppLocalizations.of(context)!.uvRecExtreme;
   }
 }
