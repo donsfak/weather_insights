@@ -4,15 +4,24 @@ Weather Insights est une application Flutter en français par défaut. Elle affi
 
 ## Aperçu sur Pixel 6
 
-| Accueil | Météo locale | Tendances |
-|:---:|:---:|:---:|
-| <a href="docs/accueil.png"><img src="docs/accueil.png" alt="Recherche par ville et lieux enregistrés" width="250"></a> | <a href="docs/mobile.png"><img src="docs/mobile.png" alt="Conditions actuelles à Abidjan, ressenti et plage de température sur 24 h" width="250"></a> | <a href="docs/graphiques.png"><img src="docs/graphiques.png" alt="Courbes des températures et probabilités de pluie" width="250"></a> |
+Ces six captures montrent Abidjan sur Android 15 avec les données météo et de qualité de l’air d’[OpenWeather](https://openweathermap.org/) via Railway. L’indice UV provient d’[Open-Meteo](https://open-meteo.com/). Sélectionner une image pour l’agrandir.
 
-| Analyses | Profil météo | Paramètres |
+| Météo locale | Prévisions | Tendances |
 |:---:|:---:|:---:|
-| <a href="docs/analyses.png"><img src="docs/analyses.png" alt="Évolution des conditions météo par tranches de trois heures" width="250"></a> | <a href="docs/profil.png"><img src="docs/profil.png" alt="Diagramme radar et valeurs détaillées de cinq indicateurs" width="250"></a> | <a href="docs/parametres.png"><img src="docs/parametres.png" alt="Sélection des unités, de la langue et des notifications" width="250"></a> |
+| <a href="docs/mobile.png"><img src="docs/mobile.png" alt="Abidjan de nuit avec température, ressenti, vent, humidité et pression" width="250"></a> | <a href="docs/previsions.png"><img src="docs/previsions.png" alt="Températures et pluie par tranches de trois heures, puis prévisions par jour" width="250"></a> | <a href="docs/graphiques.png"><img src="docs/graphiques.png" alt="Températures minimales et maximales et probabilité de pluie sur 24 heures" width="250"></a> |
 
-Captures réalisées sur Android 15 avec les données de test [Open-Meteo](https://open-meteo.com/) et GeoNames pour Abidjan. Sélectionner une image pour l’agrandir.
+| Analyses avancées | Profil météo | Qualité de l’air et UV |
+|:---:|:---:|:---:|
+| <a href="docs/analyses.png"><img src="docs/analyses.png" alt="Courbes de température et d’humidité avec filtres et valeurs détaillées" width="250"></a> | <a href="docs/profil.png"><img src="docs/profil.png" alt="Diagramme radar et valeurs de cinq indicateurs météo" width="250"></a> | <a href="docs/air.png"><img src="docs/air.png" alt="Conseils vestimentaires, particules fines, ozone et indice UV" width="250"></a> |
+
+<details>
+<summary>Accueil et paramètres du mode de test sans clé</summary>
+
+| Accueil en mode test | Paramètres |
+|:---:|:---:|
+| <a href="docs/accueil.png"><img src="docs/accueil.png" alt="Recherche par ville et accès à la démo sans clé" width="250"></a> | <a href="docs/parametres.png"><img src="docs/parametres.png" alt="Unités, langue, notifications et lieux enregistrés" width="250"></a> |
+
+</details>
 
 ## Tester dans Android Studio
 
